@@ -23,6 +23,7 @@ namespace CucumberClicker.EditorTools
         private const string ConfigPath = GameFolder + "/Data/GameConfig.asset";
 
         private const float TopBarHeight = 160;
+        private const string TapSoundPath = "Assets/Sound/pop-click.mp3";
         private const float DrawerHeaderHeight = 220;
         private const float TabRowHeight = 140;
         private const float JarCellHeight = 380;
@@ -105,6 +106,7 @@ namespace CucumberClicker.EditorTools
         {
             var camera = new GameObject("Main Camera").AddComponent<Camera>();
             camera.tag = "MainCamera";
+            camera.gameObject.AddComponent<AudioListener>();
             camera.orthographic = true;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.78f, 0.91f, 0.62f);
@@ -190,6 +192,7 @@ namespace CucumberClicker.EditorTools
             Set(cucumber, "floatingText", floating);
             Set(cucumber, "burst", burst);
             Set(cucumber, "tapPowerLabel", tapLabel);
+            Set(cucumber, "tapSound", AssetDatabase.LoadAssetAtPath<AudioClip>(TapSoundPath));
 
             Set(layout, "drawer", drawer);
             Set(layout, "cucumber", cucumber);

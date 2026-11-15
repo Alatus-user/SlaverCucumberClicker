@@ -23,6 +23,12 @@ namespace CucumberClicker.UI
                 dialog.Close();
                 return;
             }
+            SettingsPanel settings = SettingsPanel.Instance;
+            if (settings != null && settings.IsOpen)
+            {
+                settings.Close();
+                return;
+            }
             if (recipePicker.IsOpen)
             {
                 recipePicker.Close();

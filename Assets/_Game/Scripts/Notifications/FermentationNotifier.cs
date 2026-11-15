@@ -14,9 +14,9 @@ using Unity.Notifications;
 namespace CucumberClicker
 {
     /// <summary>
-    /// Tells the player when jars finish while the game is in the background.
-    /// Notifications are scheduled when the app is paused and cancelled when it comes back,
-    /// so they never fire while the player is looking at the jars. Created at runtime, so the
+    /// Tells the player when jars finish. In the background, notifications are scheduled when the
+    /// app is paused and cancelled when it comes back. While the game is open, a notification is
+    /// sent (shown in the foreground) the moment a jar turns Ready. Created at runtime, so the
     /// scene doesn't need rebuilding.
     /// </summary>
     public class FermentationNotifier : MonoBehaviour
@@ -24,6 +24,7 @@ namespace CucumberClicker
         private const string ChannelId = "fermentation";
         private const string GroupId = "fermentation";
         private const int TestId = 1;
+        private const int ReadyNowId = 2; // Jar finished while the game is open.
         private const int FirstJarId = 1000; // Jar notifications use FirstJarId + 0, 1, 2, ...
 
         /// <summary>Jars finishing this close together share one notification.</summary>
@@ -71,7 +72,15 @@ namespace CucumberClicker
             if (Instance == this) Instance = null;
         }
 
-        /// <summary>Asks for permission the first time a jar is running, when the reason is obvious.</summary>
+        /// <summary>Jars that were Running last frame, so we can spot the moment one turns Ready.</summary>
+        private readonly HashSet<JarState> running = new HashSet<JarState>();
+        private readonly List<JarState> justReady = new List<JarState>();
+        private bool permissionRequested;
+
+        /// <summary>
+        /// While the game is open: sends a notification (shown in the foreground, like the test one)
+        /// as soon as a jar finishes. Also asks for permission the first time a jar is running.
+        /// </summary>
         private void Update()
         {
             if (!IsSupported || game == null)
@@ -81,11 +90,31 @@ namespace CucumberClicker
             }
 
             long now = TimeService.UtcNowTicks;
-            bool anyRunning = false;
-            foreach (JarState jar in game.Pickling.Jars) anyRunning |= jar.StatusAt(now) == JarStatus.Running;
-            if (!anyRunning) return;
+            justReady.Clear();
+            foreach (JarState jar in game.Pickling.Jars)
+            {
+                JarStatus status = jar.StatusAt(now);
+                if (status == JarStatus.Running)
+                {
+                    running.Add(jar);
+                    if (!permissionRequested) RequestPermission();
+                }
+                else if (running.Remove(jar) && status == JarStatus.Ready)
+                {
+                    justReady.Add(jar);
+                }
+            }
 
-            enabled = false; // Only Update needs this; pause callbacks still arrive.
+            if (justReady.Count == 0) return;
+            string text = justReady.Count == 1
+                ? Strings.JarReadyText(NumberFormatter.Format(justReady[0].amount), RecipeName(justReady[0]))
+                : Strings.JarsReadyText(justReady.Count);
+            Schedule(ReadyNowId, Strings.JarReadyTitle, text, 0, true);
+        }
+
+        private void RequestPermission()
+        {
+            permissionRequested = true;
 #if NOTIFICATIONS_ON
             NotificationCenter.RequestPermission(); // Android 13+ and iOS show a dialog once; older Android allows it.
 #endif
@@ -93,8 +122,15 @@ namespace CucumberClicker
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) ScheduleJarNotifications();
-            else CancelJarNotifications();
+            if (paused)
+            {
+                ScheduleJarNotifications();
+                return;
+            }
+
+            CancelJarNotifications();
+            // Jars that finished in the background were already announced; don't send them again.
+            running.Clear();
         }
 
         /// <summary>Schedules one notification per group of jars that finish together. Returns how many.</summary>

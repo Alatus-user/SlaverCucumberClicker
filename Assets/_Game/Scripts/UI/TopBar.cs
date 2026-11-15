@@ -27,7 +27,7 @@ namespace CucumberClicker.UI
         {
             coinGroupHome = coinGroup.anchoredPosition;
             GameManager.Instance.Wallet.InsufficientCoins += Shake;
-            settingsButton.onClick.AddListener(() => toast.Show(Strings.SettingsComingSoon));
+            settingsButton.onClick.AddListener(() => SettingsPanel.GetOrCreate(toast).Open());
         }
 
         private void OnDestroy()

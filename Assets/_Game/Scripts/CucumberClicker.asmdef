@@ -5,7 +5,9 @@
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "Unity.InputSystem",
-        "Unity.Notifications.Unified"
+        "Unity.Notifications.Unified",
+        "NativeGallery.Runtime",
+        "NativeShare.Runtime"
     ],
     "autoReferenced": true,
     "versionDefines": [

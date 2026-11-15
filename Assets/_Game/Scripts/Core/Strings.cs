@@ -74,7 +74,17 @@ namespace CucumberClicker
 
         // Placeholders for later phases
         public const string ComingSoon = "Coming soon!";
-        public const string SettingsComingSoon = "Settings are coming soon!";
+
+        // Settings
+        public const string SettingsTitle = "Settings";
+        public const string Music = "Music";
+        public const string Sounds = "Sounds";
+        public const string TakeScreenshot = "Take Screenshot";
+        public const string Share = "Share";
+        public const string ShareText = "Look at my pickle empire in Cucumber Clicker!";
+        public const string Close = "Close";
+        public const string ScreenshotSaved = "Screenshot saved to your gallery!";
+        public const string ScreenshotFailed = "Couldn't save the screenshot. Check photo permissions.";
 
         // Dialogs
         public const string QuitQuestion = "Quit Cucumber Clicker?";
