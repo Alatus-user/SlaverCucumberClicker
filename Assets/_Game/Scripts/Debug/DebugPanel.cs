@@ -24,7 +24,12 @@ namespace CucumberClicker.DebugTools
         private static readonly Color Cheat = new Color(0.85f, 0.2f, 0.2f);
 
         private readonly List<Action> refreshers = new List<Action>();
+        private const float CheatButtonTop = 170;   // Just below the top bar.
+        private const float CheatButtonHeight = 84;
+        private const float BannerGap = 10;
+
         private GameObject panel;
+        private RectTransform cheatButton;
         private TextMeshProUGUI titleLabel;
         private Cheats cheats;
 
@@ -52,6 +57,27 @@ namespace CucumberClicker.DebugTools
             return debugPanel;
         }
 
+        private void Start() => MoveBelowBanner();
+
+        /// <summary>If the banner ad slot covers the cheat button's spot, put the button under it.</summary>
+        private void MoveBelowBanner()
+        {
+            var slot = FindAnyObjectByType<BannerAdSlot>();
+            if (slot == null || cheatButton == null) return;
+
+            Canvas.ForceUpdateCanvases();
+            Rect slotPx = slot.GetScreenRect();
+            var corners = new Vector3[4];
+            ((RectTransform)cheatButton.parent).GetWorldCorners(corners); // Overlay: world = screen px.
+            float rootTopPx = corners[1].y;
+            float scale = Mathf.Max(GetComponent<Canvas>().scaleFactor, 0.0001f);
+
+            float slotTop = (rootTopPx - slotPx.yMax) / scale;    // Canvas units below the root's top.
+            float slotBottom = (rootTopPx - slotPx.yMin) / scale;
+            bool overlaps = slotTop < CheatButtonTop + CheatButtonHeight && slotBottom > CheatButtonTop;
+            if (overlaps) cheatButton.anchoredPosition = new Vector2(16, -(slotBottom + BannerGap));
+        }
+
         public void Open()
         {
             foreach (Action refresh in refreshers) refresh();
@@ -72,8 +98,9 @@ namespace CucumberClicker.DebugTools
             // Between the top bar and the drawer tabs, so it covers nothing the player taps.
             RectTransform open = MakeButton(root, "CheatButton", "CHEAT", Cheat, Open);
             open.anchorMin = open.anchorMax = open.pivot = new Vector2(0, 1);
-            open.anchoredPosition = new Vector2(16, -170);
-            open.sizeDelta = new Vector2(170, 84);
+            open.anchoredPosition = new Vector2(16, -CheatButtonTop);
+            open.sizeDelta = new Vector2(170, CheatButtonHeight);
+            cheatButton = open;
 
             RectTransform dim = Stretch(Node("Panel", root));
             Image(dim, new Color(0, 0, 0, 0.6f));
@@ -88,6 +115,19 @@ namespace CucumberClicker.DebugTools
             Dock(titleLabel.rectTransform, 1, -110, -10);
 
             BuildRows(BuildScrollContent(card), game);
+
+            // Ad tools share one row: Reload Banner (left) and Ads Test Suite (right).
+            RectTransform reload = MakeButton(card, "ReloadBannerButton", "Reload Banner",
+                UI.UIStyle.Affordable, BannerAds.ForceReload);
+            Stretch(reload, new Vector2(30, 0), new Vector2(-8, 0));
+            Dock(reload, 0, 470, 600);
+            reload.anchorMax = new Vector2(0.5f, reload.anchorMax.y);
+
+            RectTransform ads = MakeButton(card, "AdsTestSuiteButton", "Ads Test Suite",
+                UI.UIStyle.Affordable, BannerAds.OpenTestSuite);
+            Stretch(ads, new Vector2(8, 0), new Vector2(-30, 0));
+            Dock(ads, 0, 470, 600);
+            ads.anchorMin = new Vector2(0.5f, ads.anchorMin.y);
 
             RectTransform notify = MakeButton(card, "NotifyButton", $"Send Test Notification ({TestDelaySeconds}s)",
                 UI.UIStyle.Affordable, SendTestNotification);
@@ -121,7 +161,7 @@ namespace CucumberClicker.DebugTools
 
         private static RectTransform BuildScrollContent(RectTransform card)
         {
-            RectTransform viewport = Stretch(Node("Scroll", card), new Vector2(20, 470), new Vector2(-20, -120));
+            RectTransform viewport = Stretch(Node("Scroll", card), new Vector2(20, 620), new Vector2(-20, -120));
             Image(viewport, Color.clear);
             viewport.gameObject.AddComponent<RectMask2D>();
 

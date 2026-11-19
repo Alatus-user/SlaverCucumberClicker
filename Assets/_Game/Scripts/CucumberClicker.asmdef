@@ -7,7 +7,8 @@
         "Unity.InputSystem",
         "Unity.Notifications.Unified",
         "NativeGallery.Runtime",
-        "NativeShare.Runtime"
+        "NativeShare.Runtime",
+        "Unity.LevelPlay"
     ],
     "autoReferenced": true,
     "versionDefines": [
@@ -15,6 +16,11 @@
             "name": "com.unity.mobile.notifications",
             "expression": "2.2.0",
             "define": "MOBILE_NOTIFICATIONS"
+        },
+        {
+            "name": "com.unity.services.levelplay",
+            "expression": "9.0.0",
+            "define": "LEVELPLAY"
         }
     ]
 }

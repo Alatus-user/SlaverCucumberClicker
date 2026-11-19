@@ -22,7 +22,7 @@ namespace CucumberClicker.EditorTools
         private const string ScenePath = GameFolder + "/Scenes/Main.unity";
         private const string ConfigPath = GameFolder + "/Data/GameConfig.asset";
 
-        private const float TopBarHeight = 160;
+        internal const float TopBarHeight = 160;
         private const string TapSoundPath = "Assets/Sound/pop-click.mp3";
         private const float DrawerHeaderHeight = 220;
         private const float TabRowHeight = 140;
@@ -53,6 +53,14 @@ namespace CucumberClicker.EditorTools
             art = PlaceholderArt.Generate(ArtFolder);
             ConfigurePlayer();
 
+            // Keep the banner ad slot the user placed by hand in the old scene.
+            AdSlotBuilder.Saved adSlot = null;
+            if (System.IO.File.Exists(ScenePath))
+            {
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                adSlot = AdSlotBuilder.Capture();
+            }
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // Load after NewScene: it unloads unused assets, which would destroy the config.
@@ -63,7 +71,8 @@ namespace CucumberClicker.EditorTools
             var manager = new GameObject("GameManager").AddComponent<GameManager>();
             Set(manager, "config", config);
 
-            BuildCanvas();
+            Canvas canvas = BuildCanvas();
+            AdSlotBuilder.Create(canvas.transform, adSlot);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddSceneToBuildSettings(ScenePath);
@@ -121,7 +130,7 @@ namespace CucumberClicker.EditorTools
 
         // ---------------------------------------------------------------- canvas
 
-        private static void BuildCanvas()
+        private static Canvas BuildCanvas()
         {
             var canvasGo = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasGo.layer = LayerMask.NameToLayer("UI");
@@ -166,6 +175,7 @@ namespace CucumberClicker.EditorTools
             Set(back, "dialog", dialog);
             Set(back, "recipePicker", picker);
             Set(back, "drawer", drawer);
+            return canvas;
         }
 
         // ---------------------------------------------------------------- zone B
