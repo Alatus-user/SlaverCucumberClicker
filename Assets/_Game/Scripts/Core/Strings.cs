@@ -86,6 +86,20 @@ namespace CucumberClicker
         public const string ScreenshotSaved = "Screenshot saved to your gallery!";
         public const string ScreenshotFailed = "Couldn't save the screenshot. Check photo permissions.";
 
+        // Shop
+        public const string ShopTitle = "Shop";
+        public const string RemoveAdsTitle = "Remove Ads";
+        public const string RemoveAdsDescription = "Removes the banner ad forever.";
+        public const string Buy = "Buy";
+        public const string Owned = "Owned";
+        public const string RestorePurchases = "Restore Purchases";
+        public const string AdsRemoved = "Ads removed. Thank you for your support!";
+        public const string PurchaseFailed = "The purchase didn't go through.";
+        public const string PurchaseDeferred = "Purchase is waiting for payment. Ads go away once it's done.";
+        public const string StoreUnavailable = "The store isn't available right now. Try again later.";
+        public const string PurchasesRestored = "Purchases restored.";
+        public const string RestoreFailed = "Couldn't restore purchases. Try again later.";
+
         // Dialogs
         public const string QuitQuestion = "Quit Cucumber Clicker?";
         public const string Quit = "Quit";

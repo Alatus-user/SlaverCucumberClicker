@@ -29,6 +29,12 @@ namespace CucumberClicker.UI
                 settings.Close();
                 return;
             }
+            ShopPanel shop = ShopPanel.Instance;
+            if (shop != null && shop.IsOpen)
+            {
+                shop.Close();
+                return;
+            }
             if (recipePicker.IsOpen)
             {
                 recipePicker.Close();

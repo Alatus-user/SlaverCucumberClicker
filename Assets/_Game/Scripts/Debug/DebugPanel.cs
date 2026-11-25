@@ -196,6 +196,14 @@ namespace CucumberClicker.DebugTools
             AddLevel(content, "Market Level", () => cheats.MarketLevel, v => cheats.MarketLevel = v);
             AddNumber(content, "Total Taps", () => stats.totalTaps, v => stats.totalTaps = (long)v);
             AddNumber(content, "Pickles Sold", () => stats.picklesSold, v => stats.picklesSold = v);
+            AddLevel(content, "Remove Ads owned (0/1)", () => RemoveAds.Owned ? 1 : 0, v => RemoveAds.Set(v > 0));
+            AddLevel(content, "Fake IAP store (1) / Google Play (0)", () => Purchases.UseFakeStore ? 1 : 0, v =>
+            {
+                bool fake = v > 0;
+                if (fake == Purchases.UseFakeStore) return;
+                Purchases.UseFakeStore = fake;
+                Purchases.Restart();
+            });
 
             foreach (ShopItem item in game.Upgrades.Items)
             {

@@ -46,6 +46,7 @@ namespace CucumberClicker
         private Coroutine retry;
         private bool awaitingResult;  // LevelPlay can report one failed request twice; count it once.
         private bool initialized;
+        private bool initStarted;
 #endif
 
         // LevelPlay does NOT retry if the very first load fails (it only refreshes once a banner
@@ -69,6 +70,17 @@ namespace CucumberClicker
 
         private void Awake()
         {
+            RemoveAds.Changed += OnRemoveAdsChanged;
+            if (RemoveAds.Owned)
+            {
+                SetSlotVisible(false); // Bought "Remove Ads": no banner, no house ad, no LevelPlay.
+                return;
+            }
+            StartAds();
+        }
+
+        private void StartAds()
+        {
 #if !ADS_ON
             // Editor / desktop: no real ad. Mimic the layout with the slot preview.
             var previewSlot = FindAnyObjectByType<BannerAdSlot>();
@@ -78,6 +90,8 @@ namespace CucumberClicker
                 if (IsAtTop(px)) SafeArea.ReservedTopPixels = Mathf.Ceil(Screen.safeArea.yMax - px.yMin);
             }
 #else
+            if (initStarted) return;
+            initStarted = true;
             if (Debug.isDebugBuild)
             {
                 // Development builds: allow the LevelPlay Test Suite (cheat panel) and log each
@@ -91,8 +105,38 @@ namespace CucumberClicker
 #endif
         }
 
+        /// <summary>Remove Ads was bought (or toggled by the cheat panel): take the banner away or bring it back.</summary>
+        private void OnRemoveAdsChanged()
+        {
+            if (RemoveAds.Owned)
+            {
+#if ADS_ON
+                if (retry != null) { StopCoroutine(retry); retry = null; }
+                DestroyBanner();
+#endif
+                SafeArea.ReservedTopPixels = 0;
+                SetSlotVisible(false);
+                return;
+            }
+
+            SetSlotVisible(true);
+#if ADS_ON
+            if (initialized) Reload();
+            else StartAds();
+#else
+            StartAds();
+#endif
+        }
+
+        private static void SetSlotVisible(bool visible)
+        {
+            var slot = FindAnyObjectByType<BannerAdSlot>(FindObjectsInactive.Include);
+            if (slot != null) slot.gameObject.SetActive(visible);
+        }
+
         private void OnDestroy()
         {
+            RemoveAds.Changed -= OnRemoveAdsChanged;
 #if ADS_ON
             LevelPlay.OnInitSuccess -= OnInitSuccess;
             LevelPlay.OnInitFailed -= OnInitFailed;
@@ -111,7 +155,7 @@ namespace CucumberClicker
             pxPerDp = PixelsPerDp();
             slot = FindAnyObjectByType<BannerAdSlot>();
             initialized = true;
-            CreateAndLoadBanner();
+            if (!RemoveAds.Owned) CreateAndLoadBanner();
         }
 
         /// <summary>
@@ -120,13 +164,8 @@ namespace CucumberClicker
         /// </summary>
         private void CreateAndLoadBanner()
         {
-            if (banner != null)
-            {
-                banner.OnAdLoaded -= OnBannerLoaded;
-                banner.OnAdLoadFailed -= OnBannerLoadFailed;
-                banner.DestroyAd();
-                banner = null;
-            }
+            DestroyBanner();
+            if (RemoveAds.Owned) return;
             if (slot != null) slot.SetHouseAdVisible(true); // No real ad on screen until the new one loads.
 
             var builder = new LevelPlayBannerAd.Config.Builder();
@@ -155,6 +194,15 @@ namespace CucumberClicker
             banner.LoadAd(); // Shows on load and auto-refreshes afterwards.
         }
 
+        private void DestroyBanner()
+        {
+            if (banner == null) return;
+            banner.OnAdLoaded -= OnBannerLoaded;
+            banner.OnAdLoadFailed -= OnBannerLoadFailed;
+            banner.DestroyAd();
+            banner = null;
+        }
+
         private void OnBannerLoadFailed(LevelPlayAdError error)
         {
             // 509 "No fill" = the ad server had no ad for this request (dashboard setup, new app,
@@ -181,7 +229,7 @@ namespace CucumberClicker
         {
             yield return new WaitForSecondsRealtime(delay);
             retry = null;
-            if (everLoaded) yield break;
+            if (everLoaded || RemoveAds.Owned) yield break;
             Debug.Log($"[BannerAds] Retrying banner load (attempt {failedLoads + 1})");
             CreateAndLoadBanner();
         }
@@ -189,7 +237,7 @@ namespace CucumberClicker
         private void OnApplicationPause(bool paused)
         {
             // Back from the background with no banner yet: try again right away.
-            if (!paused && banner != null && !everLoaded) ScheduleRetry(1f);
+            if (!paused && banner != null && !everLoaded && !RemoveAds.Owned) ScheduleRetry(1f);
         }
 
         private void OnInitFailed(LevelPlayInitError error)
@@ -199,6 +247,11 @@ namespace CucumberClicker
 
         private void OnBannerLoaded(LevelPlayAdInfo info)
         {
+            if (RemoveAds.Owned)
+            {
+                DestroyBanner(); // Bought while this ad was loading.
+                return;
+            }
             if (!everLoaded || lastLoadFailed) Debug.Log("[BannerAds] Banner loaded");
             lastLoadFailed = false;
             everLoaded = true;
@@ -275,6 +328,11 @@ namespace CucumberClicker
         /// </summary>
         public static void ForceReload()
         {
+            if (RemoveAds.Owned)
+            {
+                Debug.Log("[BannerAds] Ads are removed (Remove Ads owned).");
+                return;
+            }
 #if ADS_ON
             if (Instance == null || !Instance.initialized)
             {

@@ -785,7 +785,9 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: LEVELPLAY_DEPENDENCIES_INSTALLED
+    Android: LEVELPLAY_DEPENDENCIES_INSTALLED;IAP_FAKE_STORE_DEFAULT
+    Standalone: IAP_FAKE_STORE_DEFAULT
+    iPhone: IAP_FAKE_STORE_DEFAULT
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
