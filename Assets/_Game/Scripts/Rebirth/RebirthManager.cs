@@ -120,9 +120,13 @@ namespace CucumberClicker
             }
         }
 
+        /// <summary>Play time of the run that the last rebirth ended (read by analytics in Reborn).</summary>
+        public double LastRunPlaySeconds { get; private set; }
+
         public bool TryRebirth()
         {
             if (!CanRebirth) return false;
+            LastRunPlaySeconds = Math.Max(0, state.stats.totalPlayTimeSeconds - state.runStartPlayTimeSeconds);
             state.rebirthLevel++;
             ResetRun();
             Reborn?.Invoke(state.rebirthLevel);
@@ -136,6 +140,7 @@ namespace CucumberClicker
             state.cucumbers = 0;
             state.rawSales = 0;
             state.runCoins = 0;
+            state.runStartPlayTimeSeconds = state.stats.totalPlayTimeSeconds;
             state.pickles.Clear();
             state.jars.Clear();
             upgrades.ResetLevels(false);

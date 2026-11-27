@@ -272,6 +272,7 @@ namespace CucumberClicker
             stats.picklesMade = 0;
             stats.picklesSold = 0;
             stats.totalPlayTimeSeconds = 0;
+            State.runStartPlayTimeSeconds = 0;
             stats.firstPlayUtcTicks = TimeService.UtcNowTicks;
             Upgrades.ResetLevels(true);
             ApplyUpgrades();

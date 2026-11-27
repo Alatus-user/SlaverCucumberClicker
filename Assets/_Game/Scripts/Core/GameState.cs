@@ -19,6 +19,7 @@ namespace CucumberClicker
         // Rebirth (gamerule 3.9). rebirthLevel survives a rebirth; runCoins doesn't.
         public int rebirthLevel;
         public double runCoins; // coins earned since the last rebirth
+        public double runStartPlayTimeSeconds; // stats.totalPlayTimeSeconds when this run began (analytics)
     }
 
     [Serializable]

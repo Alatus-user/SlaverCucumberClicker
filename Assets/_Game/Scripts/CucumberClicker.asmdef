@@ -10,7 +10,8 @@
         "NativeShare.Runtime",
         "Unity.LevelPlay",
         "Unity.Purchasing",
-        "Unity.Services.Core"
+        "Unity.Services.Core",
+        "Unity.Services.Analytics"
     ],
     "autoReferenced": true,
     "versionDefines": [
@@ -28,6 +29,11 @@
             "name": "com.unity.purchasing",
             "expression": "5.0.0",
             "define": "UNITY_PURCHASING_PKG"
+        },
+        {
+            "name": "com.unity.services.analytics",
+            "expression": "6.0.0",
+            "define": "UGS_ANALYTICS"
         }
     ]
 }
