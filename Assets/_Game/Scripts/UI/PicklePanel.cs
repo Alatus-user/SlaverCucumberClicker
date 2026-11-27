@@ -34,9 +34,13 @@ namespace CucumberClicker.UI
 
             while (views.Count < pickling.Jars.Count) AddView(views.Count);
 
+            // A rebirth takes jars away, so extra views are hidden rather than rendered.
             long now = TimeService.UtcNowTicks;
             for (int i = 0; i < views.Count; i++)
             {
+                bool used = i < pickling.Jars.Count;
+                if (views[i].gameObject.activeSelf != used) views[i].gameObject.SetActive(used);
+                if (!used) continue;
                 JarState jar = pickling.Jars[i];
                 views[i].Render(jar, pickling.FindRecipe(jar.recipeId), now);
             }
@@ -78,6 +82,7 @@ namespace CucumberClicker.UI
         private void OnJarClicked(int index, JarView view)
         {
             PicklingManager pickling = GameManager.Instance.Pickling;
+            if (index >= pickling.Jars.Count) return;
             switch (pickling.Jars[index].StatusAt(TimeService.UtcNowTicks))
             {
                 case JarStatus.Empty:

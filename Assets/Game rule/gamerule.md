@@ -142,19 +142,25 @@ All repeatable upgrades use `cost(level) = baseCost × growth^level` (level = ti
 
 ### 3.6 Auto-producers (late game, deliberately expensive)
 
-Producers generate cucumbers per second. They must feel like a long-term goal: the first one should take a dedicated player several hours of play to afford. Hidden entirely until the visibility threshold; then shown as a locked card with a progress bar toward its cost.
+Producers generate cucumbers per second. They must feel like a long-term goal: the first one should take a dedicated player several hours of play to afford. Every worker row is always shown: before its unlock (lifetime coins in the table) it has a padlock icon and "Locked · unlocks at X lifetime coins (earned so far)" with no buy button; after it, the normal icon and its price.
+
+Producers are shop items (`ShopItemKind.Producer`, id `producer:<id>`): the item's level is how many the player owns, so buying, prices, unlock toasts, saving and discounts work like upgrades. They live in a **Workers** section at the bottom of the Upgrades tab (no 5th drawer tab, so the scene doesn't need rebuilding). Assets: `Data/Producers/*.asset` (`ProducerData`), listed in `GameConfig.producers`.
+
+Rescaled after the market rebalance (original table × 400 cost, × 20 output) so the first Farmhand lands around 3 h of active play. **Not playtested yet** — tune the assets.
 
 | id | Name | Cucumbers / sec each | Base cost | Visible at lifetime coins |
 |---|---|---|---|---|
-| farmhand | Farmhand | 0.5 | 50,000 | 100,000 |
-| garden_plot | Garden Plot | 3 | 400,000 | 750,000 |
-| greenhouse | Greenhouse | 20 | 3,000,000 | 5,000,000 |
-| hydro_farm | Hydroponic Farm | 120 | 25,000,000 | 40,000,000 |
-| cucumber_factory | Cucumber Factory | 800 | 250,000,000 | 400,000,000 |
+| farmhand | Farmhand | 10 | 20,000,000 | 10,000,000 |
+| garden_plot | Garden Plot | 60 | 160,000,000 | 80,000,000 |
+| greenhouse | Greenhouse | 400 | 1,200,000,000 | 600,000,000 |
+| hydro_farm | Hydroponic Farm | 2,400 | 10,000,000,000 | 5,000,000,000 |
+| cucumber_factory | Cucumber Factory | 16,000 | 100,000,000,000 | 50,000,000,000 |
 
-- Cost growth: `baseCost × 1.18^owned`.
+- Cost growth: `baseCost × 1.18^owned` (Bulk Brining: `1 + 0.18 × 0.95 = 1.171`).
+- Output: `owned × rate × productionMultiplier × Dill-igent Workers × Kosher Synergy` (section 3.9). The top bar shows the total cucumbers/sec.
 - Production is added every frame as a fraction (`cucumbers += rate × deltaTime`); display rounds down.
-- **Offline production**: when the game reopens, grant `rate × elapsedSeconds × offlineEfficiency`, capped at `offlineCapHours`. Defaults: `offlineEfficiency = 0.5`, `offlineCapHours = 8`. Put these in a `GameConfig` ScriptableObject. Show a "Welcome back" popup with the amount.
+- **Offline production**: on app start (from the save's `lastSeenUtcTicks`) and on returning from the background, grant `rate × min(elapsed, offlineCapHours) × offlineEfficiency`. Defaults: `offlineEfficiency = 0.5` (0.75 with Offline Curing), `offlineCapHours = 8`, in `GameConfig`. If the player was away at least 60 s, show a "Welcome back" popup with the amount.
+- Selling producers is not in the game (so Relish Recycling waits).
 
 ### 3.7 Unlock system
 - `UnlockCondition` supports: `LifetimeCoinsAtLeast`, `TotalTapsAtLeast`, `RecipeUnlocked(id)`, `PicklesSoldAtLeast`.
@@ -163,6 +169,58 @@ Producers generate cucumbers per second. They must feel like a long-term goal: t
 
 ### 3.8 Lifetime stats (needed for unlocks and a Stats panel)
 `lifetimeCoins, lifetimeCucumbers, totalTaps, picklesMade, picklesSold, firstPlayUtc, totalPlayTimeSeconds`.
+
+### 3.9 Rebirth (prestige, levels 1–100)
+
+Rebirth wipes the current run in exchange for a permanent **Brine Multiplier** and milestone passives. It is the long-term loop after Golden Royal Pickle.
+
+**When the player can rebirth**
+- The **Rebirth** row sits at the top of the Upgrades tab and is always visible. Its button shows progress (`run coins / requirement`) until the requirement is met, then turns into a green **Rebirth** button.
+- Requirement: coins earned **this run** (`runCoins`, reset by every rebirth) `≥ rebirthBaseRequirement × rebirthRequirementGrowth^rebirthLevel`. Defaults 1,000,000 and 1.15, so rebirth 1 needs 1M, rebirth 10 needs ~3.5M, rebirth 100 needs ~1T. Max level 100.
+- Tapping Rebirth opens a confirmation listing what is kept and lost, the new bonus, and any passive it unlocks.
+
+**What resets / what is kept**
+
+| Reset to the start of a run | Kept forever |
+|---|---|
+| coins (then set to starting cash), cucumbers, pickles, all jars (back to `startingJars`, running batches are lost), every upgrade and per-recipe upgrade level, recipe unlocks, producers, market level (`rawSales`), `runCoins` | `rebirthLevel`, lifetime stats, announced items (no repeat toasts), settings, Remove Ads |
+
+**Core stacking mechanic**
+- `brineMultiplier = 1 + brinePerRebirth × rebirthLevel` with `brinePerRebirth = 0.15` (+15% per rebirth, +1,500% at 100). Half-Sour Mastery (50) doubles `brinePerRebirth` retroactively (×31 at 100).
+- `productionMultiplier = brineMultiplier × (3 if rebirthLevel ≥ 100 else 1)`.
+- "Pickle production" in this game means **cucumber production**: tap power (Click Power) and producer cucumbers/sec (PPS).
+  `tapPower = (base + tap_power level) × 2^(tap_multiplier level) × productionMultiplier × (2 while Sour Surge is active) × Garlic Infusion`.
+  `cucumbersPerSecond = producer output × productionMultiplier × (1.2 with Dill-igent Workers)`.
+- **Starting cash**: each run starts with `startingCoinsPerRebirth × rebirthLevel` coins (default 10, so 10, 20, … 1,000 coins). The game's currency is coins, so the "pickles" of the original idea are paid as coins.
+
+**Milestone passives (every 5 rebirths, permanent once reached)**
+
+Status: ✅ = works now; ⏳ = waits for a system that doesn't exist yet (Golden Pickles and selling producers are not designed yet). ⏳ passives are listed in the Rebirth info so players see them, but do nothing until their system lands.
+
+| Rebirth | Passive | Effect in Cucumber Clicker | Status |
+|---|---|---|---|
+| 5 | Double Dip | Manual taps have a 15% chance to harvest 2× tap power. | ✅ |
+| 10 | Starter Brine | Start every run with your first 10 producers (Farmhands) for free ("Cucumber Patches" = producers). | ✅ |
+| 15 | Dill-igent Workers | All producers work 20% faster (×1.2 output). | ✅ |
+| 20 | Golden Pickle Magnet | Golden Pickles spawn 25% more often and stay 3 s longer. | ⏳ Golden Pickles |
+| 25 | Sour Surge | Manual taps build a combo meter (resets after 2 s without a tap). At 50 taps: 2× tap power for 10 s, then the meter starts again. | ✅ |
+| 30 | Bulk Brining | The part of producer cost growth above 1 is 5% lower (`1.18 → 1.171`). | ✅ |
+| 35 | Garlic Infusion | Every producer owned adds +0.5% tap power. | ✅ |
+| 40 | Auto-Click Jar | A floating jar next to the cucumber taps it 3 times per second. Auto taps give tap power (with Brine and Sour Surge) but no Double Dip, no crits (until 95), and don't count toward the combo, Echo, the tap limit or `totalTaps`. | ✅ |
+| 45 | Fermentation Interest | Every minute the game is open: `+min(0.5% of current coins, 10 min of production)` coins, where production = (cucumbers/sec + Auto-Click Jar cucumbers/sec) × raw cucumber price. | ✅ |
+| 50 | Half-Sour Mastery | `brinePerRebirth` doubles (0.15 → 0.30), retroactive for every rebirth. | ✅ |
+| 55 | Critical Crunch | Manual taps have a 5% chance to deal 10× tap power ("CRUNCH!"). Stacks with Double Dip. | ✅ |
+| 60 | Vinegar Overflow | Golden Pickle buffs last 50% longer. | ⏳ Golden Pickles |
+| 65 | Relish Recycling | Selling producers refunds 100% instead of 50%. | ⏳ selling producers |
+| 70 | Kosher Synergy | A producer tier gets +10% output while you own at least one of the tier directly above it. | ✅ |
+| 75 | Offline Curing | Offline producer income uses 75% efficiency instead of `offlineEfficiency` (50%). | ✅ |
+| 80 | Spicy Brine | Golden Pickles have a 20% chance to trigger two buffs at once. | ⏳ Golden Pickles |
+| 85 | Pickle Jar Echo | Every 10th manual tap also grants 5 s of production in cucumbers (cucumbers/sec + Auto-Click Jar rate). | ✅ |
+| 90 | Dill Dynasty | Every shop item (upgrades, recipe unlocks, per-recipe upgrades) costs 50% less. | ✅ |
+| 95 | Infinite Jar | The Auto-Click Jar taps 15 times per second and can Critical Crunch. | ✅ |
+| 100 | The Mother Brine | 3× total production (see `productionMultiplier`) and the **Cosmic Cucumber** skin: the big cucumber shimmers through cosmic colors. | ✅ |
+
+All numbers above (chances, durations, multipliers, requirement, starting cash) live in `GameConfig` under **Rebirth**; the milestone levels are fixed at multiples of 5.
 
 ---
 
@@ -181,8 +239,8 @@ Producers generate cucumbers per second. They must feel like a long-term goal: t
 ## 5. Save system
 
 - JSON file at `Application.persistentDataPath/save.json`. Use Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`) because `JsonUtility` cannot serialize dictionaries; or use serializable lists if you prefer `JsonUtility`.
-- `SaveData` contains `saveVersion`, wallet, inventory, jars, upgrade levels by id, unlocked recipe ids, producer counts, lifetime stats, `lastSeenUtcTicks`, settings (sound, music, haptics).
-- Save on: every 30 s, `OnApplicationPause(true)`, `OnApplicationQuit`, and right after any purchase. On mobile, `OnApplicationPause(true)` is the reliable one — never rely on quit alone.
+- `SaveData` contains `saveVersion`, wallet, inventory, jars, upgrade levels by id, unlocked recipe ids, producer counts, lifetime stats, `rebirthLevel`, `runCoins`, `lastSeenUtcTicks`, settings (sound, music, haptics).
+- Save on: every 30 s, `OnApplicationPause(true)`, `OnApplicationQuit`, and right after any purchase or rebirth. On mobile, `OnApplicationPause(true)` is the reliable one — never rely on quit alone.
 - Write to `save.tmp`, then replace `save.json` (avoid corruption if the app is killed mid-write). Keep `save.bak` of the previous good save and fall back to it if parsing fails.
 - Migrations: when `saveVersion` is older, run upgrade steps; unknown ids in a save are ignored, missing ids default to 0.
 - Settings screen has **Reset Progress** with a two-step confirmation.
@@ -237,6 +295,7 @@ Work in this order. Finish and test each phase before the next.
 4. **Upgrades + unlocks**: all upgrades, all recipes, unlock states, toasts, red dots, Upgrades screen.
 5. **Producers + polish**: producers, offline income popup, notifications, juice (particles, haptics, sounds), settings, balance simulator.
 6. **Mobile build**: safe area, Android/iOS player settings, test on a real device or device simulator, frame rate set to 60 (`Application.targetFrameRate = 60`).
+7. **Rebirth** (section 3.9): needs the Phase 3 save. Core multiplier, starting cash and the ✅ passives first; each ⏳ passive is finished together with the system it depends on.
 
 ## 10. Acceptance checklist
 
@@ -250,4 +309,6 @@ Work in this order. Finish and test each phase before the next.
 - [ ] Killing the app at any moment never loses more than 30 s of progress and never corrupts the save.
 - [ ] All text is English and comes from the central strings file.
 - [ ] Layout works on a tall phone with a notch and on a tablet.
+- [ ] Rebirth needs `rebirthBaseRequirement × growth^level` coins earned this run, resets the run, keeps `rebirthLevel`, and survives an app restart.
+- [ ] Rebirth 1 gives ×1.15 tap power; rebirth 50 gives ×16; rebirth 100 gives ×93 (31 × 3).
 - [ ] All EditMode tests pass.

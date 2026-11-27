@@ -106,6 +106,8 @@ namespace CucumberClicker.DebugTools
             Image(dim, new Color(0, 0, 0, 0.6f));
             panel = dim.gameObject;
 
+            panel.SetActive(false); // Set early: if anything below fails, the game stays usable.
+
             RectTransform card = Stretch(Node("Card", dim), new Vector2(30, 30), new Vector2(-30, -30));
             Image(card, Cream);
 
@@ -134,9 +136,15 @@ namespace CucumberClicker.DebugTools
             Stretch(notify, new Vector2(30, 0), new Vector2(-30, 0));
             Dock(notify, 0, 320, 450);
 
-            RectTransform finish = MakeButton(card, "FinishButton", "Finish All Fermentation", UI.UIStyle.Affordable, FinishJars);
-            Stretch(finish, new Vector2(30, 0), new Vector2(-30, 0));
+            RectTransform finish = MakeButton(card, "FinishButton", "Finish All Jars", UI.UIStyle.Affordable, FinishJars);
+            Stretch(finish, new Vector2(30, 0), new Vector2(-8, 0));
             Dock(finish, 0, 170, 300);
+            finish.anchorMax = new Vector2(0.5f, finish.anchorMax.y);
+
+            RectTransform reset = MakeButton(card, "ResetSaveButton", "Reset Save", Cheat, ResetSave);
+            Stretch(reset, new Vector2(8, 0), new Vector2(-30, 0));
+            Dock(reset, 0, 170, 300);
+            reset.anchorMin = new Vector2(0.5f, reset.anchorMin.y);
 
             RectTransform close = MakeButton(card, "CloseButton", "Close", UI.UIStyle.Unaffordable, Close);
             Stretch(close, new Vector2(30, 0), new Vector2(-30, 0));
@@ -149,6 +157,13 @@ namespace CucumberClicker.DebugTools
         {
             int finished = cheats.FinishAllJars();
             titleLabel.text = $"Finished {finished} jar(s)";
+        }
+
+        private void ResetSave()
+        {
+            GameManager.Instance.ResetProgress();
+            foreach (Action refresh in refreshers) refresh();
+            titleLabel.text = "Save reset";
         }
 
         private void SendTestNotification()
@@ -190,10 +205,23 @@ namespace CucumberClicker.DebugTools
             LifetimeStats stats = game.State.stats;
             GameState state = game.State;
 
-            AddNumber(content, "Coins", () => state.coins, v => state.coins = v);
+            AddNumber(content, "Coins", () => state.coins, v =>
+            {
+                // Raising coins counts as earning them this run, so the rebirth requirement moves too.
+                if (v > state.coins) state.runCoins += v - state.coins;
+                state.coins = v;
+            });
             AddNumber(content, "Cucumbers", () => state.cucumbers, v => state.cucumbers = v);
             AddNumber(content, "Lifetime Coins", () => stats.lifetimeCoins, v => stats.lifetimeCoins = v);
             AddLevel(content, "Market Level", () => cheats.MarketLevel, v => cheats.MarketLevel = v);
+            AddLevel(content, $"Rebirth Level (max {game.Config.maxRebirths})", () => state.rebirthLevel, v =>
+            {
+                state.rebirthLevel = Math.Max(0, Math.Min(v, game.Config.maxRebirths));
+                game.ApplyUpgrades(); // Dill Dynasty price change.
+            });
+            AddNumber(content, "Run Coins (for rebirth)", () => state.runCoins, v => state.runCoins = v);
+            AddNumber(content, "Time skip (hours)", () => TimeService.Offset.TotalHours,
+                v => TimeService.Offset = TimeSpan.FromHours(Math.Min(v, 24 * 365)));
             AddNumber(content, "Total Taps", () => stats.totalTaps, v => stats.totalTaps = (long)v);
             AddNumber(content, "Pickles Sold", () => stats.picklesSold, v => stats.picklesSold = v);
             AddLevel(content, "Remove Ads owned (0/1)", () => RemoveAds.Owned ? 1 : 0, v => RemoveAds.Set(v > 0));
@@ -219,7 +247,8 @@ namespace CucumberClicker.DebugTools
             {
                 case ShopItemKind.RecipeUnlock: return $"Unlock {item.DisplayName}";
                 case ShopItemKind.Upgrade: return item.DisplayName;
-                default: return $"{item.Recipe.displayName}: {item.DisplayName}";
+                case ShopItemKind.Producer: return $"Workers: {item.DisplayName}";
+                default: return item.Recipe != null ? $"{item.Recipe.displayName}: {item.DisplayName}" : item.DisplayName;
             }
         }
 

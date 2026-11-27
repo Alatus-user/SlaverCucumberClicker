@@ -23,6 +23,24 @@ namespace CucumberClicker.UI
             UpgradeManager upgrades = GameManager.Instance.Upgrades;
             upgrades.ItemAvailable += OnItemAvailable;
             upgrades.Purchased += OnPurchased;
+
+            // Lives here because the tab row is always active (the panels aren't).
+            GameManager.Instance.OfflineIncomeGranted += ShowWelcomeBack;
+            ShowWelcomeBack(); // Income granted while loading, before this subscribed.
+        }
+
+        private void ShowWelcomeBack()
+        {
+            GameManager game = GameManager.Instance;
+            if (game.PendingOfflineCucumbers <= 0) return;
+
+            string message = Strings.WelcomeBack(NumberFormatter.Format(game.PendingOfflineCucumbers),
+                NumberFormatter.FormatDuration(game.PendingOfflineSeconds));
+            game.ClearOfflineIncome();
+
+            var dialog = FindAnyObjectByType<ConfirmDialog>(FindObjectsInactive.Include);
+            if (dialog != null) dialog.ShowMessage(message, Strings.Collect);
+            else toast.Show(message);
         }
 
         private void OnDestroy()
@@ -30,12 +48,13 @@ namespace CucumberClicker.UI
             if (GameManager.Instance == null) return;
             GameManager.Instance.Upgrades.ItemAvailable -= OnItemAvailable;
             GameManager.Instance.Upgrades.Purchased -= OnPurchased;
+            GameManager.Instance.OfflineIncomeGranted -= ShowWelcomeBack;
         }
 
         private void OnItemAvailable(ShopItem item)
         {
-            toast.Show(item.Kind == ShopItemKind.RecipeUnlock
-                ? Strings.NewRecipe(item.DisplayName)
+            toast.Show(item.Kind == ShopItemKind.RecipeUnlock ? Strings.NewRecipe(item.DisplayName)
+                : item.Kind == ShopItemKind.Producer ? Strings.NewWorker(item.DisplayName)
                 : Strings.NewUpgrade(item.DisplayName));
             MarkNew(DrawerTab.Upgrades);
         }

@@ -15,6 +15,10 @@ namespace CucumberClicker
         public List<UpgradeLevel> upgradeLevels = new List<UpgradeLevel>();
         public List<string> announcedItems = new List<string>(); // shop items already shown in a toast
         public LifetimeStats stats = new LifetimeStats();
+
+        // Rebirth (gamerule 3.9). rebirthLevel survives a rebirth; runCoins doesn't.
+        public int rebirthLevel;
+        public double runCoins; // coins earned since the last rebirth
     }
 
     [Serializable]

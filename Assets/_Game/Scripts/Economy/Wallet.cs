@@ -22,6 +22,7 @@ namespace CucumberClicker
             if (amount <= 0) return;
             state.coins += amount;
             state.stats.lifetimeCoins += amount;
+            state.runCoins += amount;
         }
 
         public bool CanAfford(double cost) => state.coins >= cost;

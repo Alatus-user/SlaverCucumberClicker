@@ -13,11 +13,13 @@ namespace CucumberClicker.EditorTools
         private const string DataFolder = "Assets/_Game/Data";
         private const string RecipesFolder = DataFolder + "/Recipes";
         private const string UpgradesFolder = DataFolder + "/Upgrades";
+        private const string ProducersFolder = DataFolder + "/Producers";
 
         public static void Populate(GameConfig config)
         {
             EnsureFolder(RecipesFolder, "Recipes");
             EnsureFolder(UpgradesFolder, "Upgrades");
+            EnsureFolder(ProducersFolder, "Producers");
 
             config.recipes = new[]
             {
@@ -44,7 +46,41 @@ namespace CucumberClicker.EditorTools
                     UpgradeEffect.MarketHaggle, 0.05, 40_000, 2.2, 20, 20_000),
             };
 
+            PopulateProducers(config);
             EditorUtility.SetDirty(config);
+        }
+
+        /// <summary>
+        /// gamerule 3.6, rescaled after the market rebalance: costs ×400 and output ×20 of the original
+        /// table, so the first Farmhand lands around 3 h of active play. Unlocked at half the cost (Farmhand's row shows locked before that).
+        /// </summary>
+        public static void PopulateProducers(GameConfig config)
+        {
+            EnsureFolder(ProducersFolder, "Producers");
+            config.producers = new[]
+            {
+                Producer("farmhand", "Farmhand", 10, 20_000_000, new Color(0.55f, 0.75f, 0.35f)),
+                Producer("garden_plot", "Garden Plot", 60, 160_000_000, new Color(0.45f, 0.6f, 0.25f)),
+                Producer("greenhouse", "Greenhouse", 400, 1_200_000_000, new Color(0.4f, 0.75f, 0.75f)),
+                Producer("hydro_farm", "Hydroponic Farm", 2_400, 10_000_000_000, new Color(0.3f, 0.55f, 0.85f)),
+                Producer("cucumber_factory", "Cucumber Factory", 16_000, 100_000_000_000, new Color(0.6f, 0.6f, 0.65f)),
+            };
+            EditorUtility.SetDirty(config);
+        }
+
+        private static ProducerData Producer(string id, string displayName, double perSecond, double cost, Color tint)
+        {
+            return LoadOrCreate<ProducerData>($"{ProducersFolder}/{id}.asset", producer =>
+            {
+                producer.id = id;
+                producer.displayName = displayName;
+                producer.cucumbersPerSecond = perSecond;
+                producer.baseCost = cost;
+                producer.growth = 1.18;
+                producer.maxOwned = 1000;
+                producer.tint = tint;
+                producer.unlockCondition = LifetimeCoins(cost / 2);
+            });
         }
 
         private static void EnsureFolder(string path, string name)

@@ -37,14 +37,22 @@ namespace CucumberClicker.UI
         [Tooltip("Seconds to ease into the new look after an upgrade.")]
         [SerializeField] private float toughenDuration = 0.4f;
 
+        [Header("Rebirth feedback")]
+        [SerializeField] private Color criticalColor = new Color(0.9f, 0.25f, 0.1f);
+        [SerializeField] private Color echoColor = new Color(0.25f, 0.5f, 0.85f);
+        [Tooltip("Mother Brine (rebirth 100): seconds for one trip around the cosmic colors.")]
+        [SerializeField] private float cosmicPeriod = 6f;
+
         private Image image;
         private AudioSource audioSource;
         private bool interactable = true;
         private float squashTime = float.MaxValue;
         private float lastTapTime;
         private float breathTime;
-        private double shownTapPower = -1;
         private float toughness = -1; // 0 = level 0, 1 = max level. -1 = not set yet.
+        private string shownTapLabel;
+        private float cosmicTime;
+        private AutoClickJarView autoJar;
 
         private void Awake()
         {
@@ -63,6 +71,11 @@ namespace CucumberClicker.UI
             }
         }
 
+        private void Start()
+        {
+            autoJar = AutoClickJarView.Create((RectTransform)transform, floatingText);
+        }
+
         public void SetInteractable(bool value)
         {
             interactable = value;
@@ -74,12 +87,19 @@ namespace CucumberClicker.UI
         {
             if (!interactable) return;
 
-            double gained = GameManager.Instance.Tap();
-            if (gained <= 0) return;
+            TapResult result = GameManager.Instance.Tap();
+            if (result.gained <= 0) return;
 
             squashTime = 0;
             lastTapTime = Time.unscaledTime;
-            floatingText.SpawnAtScreen(eventData.position, Strings.FloatingGain(NumberFormatter.Format(gained)), floatingTextColor);
+            string amount = NumberFormatter.Format(result.gained);
+            if (result.critical)
+                floatingText.SpawnAtScreen(eventData.position, Strings.CriticalGain(amount), criticalColor);
+            else
+                floatingText.SpawnAtScreen(eventData.position, Strings.FloatingGain(amount), floatingTextColor);
+            if (result.echo > 0)
+                floatingText.SpawnAtScreen(eventData.position + new Vector2(0, 80),
+                    Strings.EchoGain(NumberFormatter.Format(result.echo)), echoColor);
             burst.PlayAtScreen(eventData.position);
             Haptics.Light();
             PlayTapSound();
@@ -109,12 +129,29 @@ namespace CucumberClicker.UI
 
             transform.localScale = scale;
 
-            double tapPower = GameManager.Instance.TapPower;
-            if (tapPowerLabel != null && tapPower != shownTapPower)
-            {
-                shownTapPower = tapPower;
-                tapPowerLabel.text = Strings.PerTap(NumberFormatter.Format(tapPower));
-            }
+            RefreshTapLabel();
+            if (autoJar != null) autoJar.Refresh();
+        }
+
+        /// <summary>"+N per tap", plus the Sour Surge combo meter or surge timer once that passive is unlocked.</summary>
+        private void RefreshTapLabel()
+        {
+            if (tapPowerLabel == null) return;
+            GameManager game = GameManager.Instance;
+            RebirthManager rebirth = game.Rebirth;
+            double now = game.Now;
+
+            string text = Strings.PerTap(NumberFormatter.Format(game.TapPower));
+            if (rebirth.IsSurgeActive(now))
+                text += "  ·  " + Strings.SurgeActive(Mathf.CeilToInt((float)rebirth.SurgeRemaining(now)).ToString());
+            else if (rebirth.Has(RebirthPassive.SourSurge) && rebirth.ComboAt(now) > 0)
+                text += "  ·  " + Strings.ComboMeter(rebirth.ComboAt(now), game.Config.sourSurgeTaps);
+
+            if (text == shownTapLabel) return;
+            tapPowerLabel.text = shownTapLabel = text;
+            tapPowerLabel.enableAutoSizing = true; // The combo text makes the line longer.
+            tapPowerLabel.fontSizeMax = Mathf.Max(tapPowerLabel.fontSizeMax, 46);
+            tapPowerLabel.fontSizeMin = 24;
         }
 
         private void PlayTapSound()
@@ -133,7 +170,17 @@ namespace CucumberClicker.UI
 
             // Snap on the first frame (e.g. loading a save); ease after an upgrade.
             toughness = toughness < 0 ? target : Mathf.MoveTowards(toughness, target, dt / Mathf.Max(0.01f, toughenDuration));
-            image.color = Color.Lerp(Color.white, maxToughTint, toughness);
+            Color color = Color.Lerp(Color.white, maxToughTint, toughness);
+
+            // The Mother Brine's Cosmic Cucumber skin: a slow shimmer through pastel cosmic colors.
+            if (GameManager.Instance.Rebirth.Has(RebirthPassive.MotherBrine))
+            {
+                cosmicTime += dt;
+                float hue = Mathf.Repeat(cosmicTime / Mathf.Max(0.1f, cosmicPeriod), 1);
+                color *= Color.HSVToRGB(Mathf.Lerp(0.55f, 0.95f, Mathf.PingPong(hue * 2, 1)), 0.45f, 1);
+                color.a = 1;
+            }
+            image.color = color;
         }
 
         private static float SquashCurve(float t)

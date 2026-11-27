@@ -9,6 +9,7 @@ namespace CucumberClicker
         private const string RecipeUnlockPrefix = "recipe:";
         private const string QualityPrefix = "quality:";
         private const string SpeedPrefix = "speed:";
+        private const string ProducerPrefix = "producer:";
 
         private readonly GameState state;
         private readonly Wallet wallet;
@@ -19,6 +20,10 @@ namespace CucumberClicker
         private readonly Dictionary<UpgradeEffect, ShopItem> itemsByEffect = new Dictionary<UpgradeEffect, ShopItem>();
         private readonly List<ShopItem> waitingToAnnounce = new List<ShopItem>();
         private readonly List<RecipeData> unlockedRecipes = new List<RecipeData>();
+        private readonly List<ShopItem> producers = new List<ShopItem>();
+
+        /// <summary>Producer items, lowest tier first.</summary>
+        public IReadOnlyList<ShopItem> Producers => producers;
 
         /// <summary>Raised once per item when its unlock condition is first met.</summary>
         public event Action<ShopItem> ItemAvailable;
@@ -32,15 +37,57 @@ namespace CucumberClicker
 
             foreach (UpgradeData upgrade in config.upgrades) AddUpgrade(upgrade);
             foreach (RecipeData recipe in config.recipes) AddRecipeItems(recipe);
+            foreach (ProducerData producer in config.producers)
+            {
+                if (producer == null) continue;
+                ShopItem item = AddItem(ProducerPrefix + producer.id, ShopItemKind.Producer, ShopSection.Workers,
+                    producer.displayName, producer.baseCost, producer.growth, producer.maxOwned, producer.unlockCondition);
+                item.Producer = producer;
+                producers.Add(item);
+            }
 
+            QueueAnnouncements();
+            RefreshUnlockedRecipes();
+        }
+
+        private double costMultiplier = 1;
+
+        /// <summary>Discount on every item (rebirth passive Dill Dynasty). 1 = full price.</summary>
+        public double CostMultiplier
+        {
+            get => costMultiplier;
+            set
+            {
+                costMultiplier = value;
+                foreach (ShopItem item in items) item.CostMultiplier = value;
+            }
+        }
+
+        /// <summary>
+        /// Sets every item back to level 0 (rebirth). With <paramref name="forgetAnnouncements"/> the
+        /// "New upgrade!" toasts can fire again (full progress reset).
+        /// </summary>
+        public void ResetLevels(bool forgetAnnouncements)
+        {
+            foreach (ShopItem item in items) item.ResetLevel();
+            if (forgetAnnouncements)
+            {
+                state.announcedItems.Clear();
+                QueueAnnouncements();
+            }
+            RefreshUnlockedRecipes();
+        }
+
+        private void QueueAnnouncements()
+        {
+            waitingToAnnounce.Clear();
             foreach (ShopItem item in items)
             {
-                bool announces = item.Kind == ShopItemKind.Upgrade || item.Kind == ShopItemKind.RecipeUnlock;
+                bool announces = item.Kind == ShopItemKind.Upgrade || item.Kind == ShopItemKind.RecipeUnlock
+                                 || item.Kind == ShopItemKind.Producer;
                 if (announces && item.Condition.type != UnlockType.None && !state.announcedItems.Contains(item.Id))
                     waitingToAnnounce.Add(item);
             }
-
-            RefreshUnlockedRecipes();
         }
 
         public IReadOnlyList<ShopItem> Items => items;

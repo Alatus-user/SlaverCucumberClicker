@@ -1,6 +1,6 @@
 namespace CucumberClicker
 {
-    public enum ShopItemKind { Upgrade, RecipeUnlock, RecipeQuality, RecipeSpeed }
+    public enum ShopItemKind { Upgrade, RecipeUnlock, RecipeQuality, RecipeSpeed, Producer }
 
     public enum ShopVisibility { Hidden, Teaser, Available, Maxed }
 
@@ -28,7 +28,8 @@ namespace CucumberClicker
         public ShopSection Section { get; }
         public string DisplayName { get; }
         public double BaseCost { get; }
-        public double Growth { get; }
+        /// <summary>Settable so Bulk Brining can lower producer price growth.</summary>
+        public double Growth { get; set; }
         public int MaxLevel { get; }
         public UnlockCondition Condition { get; }
 
@@ -38,11 +39,23 @@ namespace CucumberClicker
         /// <summary>Set for the recipe kinds.</summary>
         public RecipeData Recipe { get; set; }
 
+        /// <summary>Set for <see cref="ShopItemKind.Producer"/>; the level is how many are owned.</summary>
+        public ProducerData Producer { get; set; }
+
         public int Level => saved.level;
         public bool IsMaxed => Level >= MaxLevel;
-        public double Cost => CostFormula.Cost(BaseCost, Growth, Level);
+        /// <summary>Discount from rebirth passives (Dill Dynasty). 1 = full price.</summary>
+        public double CostMultiplier { get; set; } = 1;
+
+        public double Cost => CostFormula.Cost(BaseCost, Growth, Level) * CostMultiplier;
 
         public void AddLevel() => saved.level++;
+
+        /// <summary>Back to level 0, for a rebirth or a full reset.</summary>
+        public void ResetLevel() => saved.level = 0;
+
+        /// <summary>Raises the level to at least this, for free (Starter Brine).</summary>
+        public void GrantLevel(int level) => saved.level = System.Math.Max(saved.level, System.Math.Min(level, MaxLevel));
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         public void SetLevel(int level) => saved.level = level;

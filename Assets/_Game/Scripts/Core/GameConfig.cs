@@ -44,9 +44,56 @@ namespace CucumberClicker
         [Min(1)] public double speedGrowth = 2;
         [Min(1)] public int speedMaxLevel = 10;
 
+        [Header("Producers")]
+        public ProducerData[] producers = new ProducerData[0];
+
         [Header("Offline")]
         [Range(0, 1)] public float offlineEfficiency = 0.5f;
         [Min(0)] public float offlineCapHours = 8;
+
+        [Header("Rebirth (gamerule 3.9)")]
+        [Min(1)] public int maxRebirths = 100;
+        [Tooltip("Coins earned this run needed for the first rebirth.")]
+        [Min(0)] public double rebirthBaseRequirement = 1_000_000;
+        [Tooltip("Each rebirth needs this many times more run coins than the last.")]
+        [Min(1)] public double rebirthRequirementGrowth = 1.15;
+        [Tooltip("Brine Multiplier gained per rebirth (0.15 = +15% production).")]
+        [Min(0)] public double brinePerRebirth = 0.15;
+        [Tooltip("A run starts with this × rebirth level coins.")]
+        [Min(0)] public double startingCoinsPerRebirth = 10;
+        [Range(0, 1)] public float doubleDipChance = 0.15f;
+        [Min(1)] public double doubleDipMultiplier = 2;
+        [Min(1)] public int sourSurgeTaps = 50;
+        [Tooltip("The combo meter resets after this long without a manual tap.")]
+        [Min(0.1f)] public float sourSurgeComboTimeout = 2f;
+        [Min(0.1f)] public float sourSurgeDuration = 10f;
+        [Min(1)] public double sourSurgeMultiplier = 2;
+        [Min(0)] public float autoJarTapsPerSecond = 3f;
+        [Min(0)] public float infiniteJarTapsPerSecond = 15f;
+        [Range(0, 1)] public double interestRate = 0.005;
+        [Min(1)] public float interestIntervalSeconds = 60f;
+        [Tooltip("Interest is capped at this many seconds of production.")]
+        [Min(0)] public float interestCapSeconds = 600f;
+        [Tooltip("Half-Sour Mastery multiplies brinePerRebirth by this.")]
+        [Min(1)] public double halfSourBrineFactor = 2;
+        [Range(0, 1)] public float criticalChance = 0.05f;
+        [Min(1)] public double criticalMultiplier = 10;
+        [Min(1)] public int echoEveryTaps = 10;
+        [Min(0)] public float echoProductionSeconds = 5f;
+        [Range(0, 1)] public double dillDynastyCostFactor = 0.5;
+        [Min(1)] public double motherBrineMultiplier = 3;
+        [Tooltip("Dill-igent Workers: producer output factor.")]
+        [Min(1)] public double dilligentWorkersFactor = 1.2;
+        [Tooltip("Starter Brine: free first-tier producers after a rebirth.")]
+        [Min(0)] public int starterBrineProducers = 10;
+        [Tooltip("Bulk Brining: the part of producer price growth above 1 is multiplied by this (1.18 → 1.171).")]
+        [Range(0, 1)] public double bulkBriningFactor = 0.95;
+        [Tooltip("Garlic Infusion: tap power bonus per producer owned.")]
+        [Min(0)] public double garlicInfusionPerProducer = 0.005;
+        [Tooltip("Kosher Synergy: output bonus for a tier when the tier above it is owned.")]
+        [Min(0)] public double kosherSynergyBonus = 0.1;
+        [Tooltip("Offline Curing: offline producer efficiency.")]
+        [Range(0, 1)] public float offlineCuringEfficiency = 0.75f;
 
         public static GameConfig CreateDefault() => CreateInstance<GameConfig>();
     }

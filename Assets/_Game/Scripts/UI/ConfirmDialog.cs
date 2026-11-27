@@ -16,9 +16,17 @@ namespace CucumberClicker.UI
 
         public bool IsOpen => gameObject.activeSelf;
 
+        private Color? confirmColor; // The scene's colour (red, for Quit/Reset/Rebirth).
+
         public void Show(string text, string confirmText, string cancelText, Action onConfirm)
         {
+            if (confirmColor == null) confirmColor = confirmButton.targetGraphic.color;
+            confirmButton.targetGraphic.color = confirmColor.Value;
             message.text = text;
+            // Long messages (e.g. the rebirth summary) shrink to fit instead of overflowing.
+            message.enableAutoSizing = true;
+            message.fontSizeMax = Mathf.Max(message.fontSizeMax, 48);
+            message.fontSizeMin = 24;
             confirmLabel.text = confirmText;
             cancelLabel.text = cancelText;
 
@@ -30,9 +38,18 @@ namespace CucumberClicker.UI
             });
             cancelButton.onClick.RemoveAllListeners();
             cancelButton.onClick.AddListener(Close);
+            cancelButton.gameObject.SetActive(true);
 
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
+        }
+
+        /// <summary>A message with a single button that just closes it.</summary>
+        public void ShowMessage(string text, string okText)
+        {
+            Show(text, okText, "", null);
+            cancelButton.gameObject.SetActive(false);
+            confirmButton.targetGraphic.color = UIStyle.Affordable; // Good news, not a warning.
         }
 
         public void Close() => gameObject.SetActive(false);

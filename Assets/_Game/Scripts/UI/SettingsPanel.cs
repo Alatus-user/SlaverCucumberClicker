@@ -75,7 +75,7 @@ namespace CucumberClicker.UI
 
             RectTransform card = Node("Card", dim);
             card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 0.5f);
-            card.sizeDelta = new Vector2(820, 940);
+            card.sizeDelta = new Vector2(820, 1100);
             Image(card, Cream); // Blocks taps so they don't reach the dim button.
 
             TextMeshProUGUI title = Label(card, Strings.SettingsTitle, 60);
@@ -93,10 +93,27 @@ namespace CucumberClicker.UI
             RectTransform share = MakeButton(card, "ShareButton", Strings.Share, UIStyle.Highlight, ShareScreenshot);
             Dock(share, 1, -720, -590);
 
+            RectTransform reset = MakeButton(card, "ResetButton", Strings.ResetProgress, new Color(0.85f, 0.25f, 0.2f), AskReset);
+            Dock(reset, 1, -880, -750);
+
             RectTransform close = MakeButton(card, "CloseButton", Strings.Close, UIStyle.Unaffordable, Close);
-            Dock(close, 1, -880, -750);
+            Dock(close, 1, -1040, -910);
 
             panel.SetActive(false);
+        }
+
+        /// <summary>Two-step confirmation (gamerule 5). The dialog sits under this canvas, so close first.</summary>
+        private void AskReset()
+        {
+            var dialog = FindAnyObjectByType<ConfirmDialog>(FindObjectsInactive.Include);
+            if (dialog == null) return;
+            Close();
+            dialog.Show(Strings.ResetQuestion, Strings.Reset, Strings.Cancel, () =>
+                dialog.Show(Strings.ResetQuestionAgain, Strings.Reset, Strings.Cancel, () =>
+                {
+                    GameManager.Instance.ResetProgress();
+                    if (toast != null) toast.Show(Strings.ResetDone);
+                }));
         }
 
         /// <summary>Puts a sprite from a Resources folder at the left end of a button.</summary>

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace CucumberClicker
 {
-    public enum ShopSection { Tapping, Jars, Recipes, Market }
+    public enum ShopSection { Tapping, Jars, Recipes, Market, Workers }
 
     public enum UpgradeEffect { TapPower, TapMultiplier, JarCount, JarCapacity, MarketHaggle }
 

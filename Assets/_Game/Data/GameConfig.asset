@@ -43,5 +43,40 @@ MonoBehaviour:
   speedPerLevel: 0.05
   speedGrowth: 2
   speedMaxLevel: 10
+  producers:
+  - {fileID: 11400000, guid: 7d3afacfd7b4de0b1a2169f8d377dac0, type: 2}
+  - {fileID: 11400000, guid: b0172212810bb7b1f904c8ba2d4f664d, type: 2}
+  - {fileID: 11400000, guid: 62272fee0a7c411fd9b65e2de514e966, type: 2}
+  - {fileID: 11400000, guid: 0a0276d1f8b37fa4691a9381d903971b, type: 2}
+  - {fileID: 11400000, guid: d784197d40ea2986ba03546528e965ef, type: 2}
   offlineEfficiency: 0.5
   offlineCapHours: 8
+  maxRebirths: 100
+  rebirthBaseRequirement: 1000000
+  rebirthRequirementGrowth: 1.15
+  brinePerRebirth: 0.15
+  startingCoinsPerRebirth: 10
+  doubleDipChance: 0.15
+  doubleDipMultiplier: 2
+  sourSurgeTaps: 50
+  sourSurgeComboTimeout: 2
+  sourSurgeDuration: 10
+  sourSurgeMultiplier: 2
+  autoJarTapsPerSecond: 3
+  infiniteJarTapsPerSecond: 15
+  interestRate: 0.005
+  interestIntervalSeconds: 60
+  interestCapSeconds: 600
+  halfSourBrineFactor: 2
+  criticalChance: 0.05
+  criticalMultiplier: 10
+  echoEveryTaps: 10
+  echoProductionSeconds: 5
+  dillDynastyCostFactor: 0.5
+  motherBrineMultiplier: 3
+  dilligentWorkersFactor: 1.2
+  starterBrineProducers: 10
+  bulkBriningFactor: 0.95
+  garlicInfusionPerProducer: 0.005
+  kosherSynergyBonus: 0.1
+  offlineCuringEfficiency: 0.75
