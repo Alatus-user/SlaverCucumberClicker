@@ -190,7 +190,10 @@ namespace CucumberClicker.EditorTools
             var cucumber = cucumberRect.gameObject.AddComponent<CucumberButton>();
 
             TextMeshProUGUI tapLabel = Text(area, "TapPowerLabel", "+1 per tap", 46, TextDark, FontStyles.Bold);
-            Centered(tapLabel.rectTransform, new Vector2(800, 90));
+            Centered(tapLabel.rectTransform, new Vector2(640, 118));
+            tapLabel.enableAutoSizing = true;
+            tapLabel.fontSizeMin = 24;
+            tapLabel.fontSizeMax = 163;
 
             RectTransform burstRect = Stretch(Node("BurstLayer", area));
             var burst = burstRect.gameObject.AddComponent<UIBurst>();

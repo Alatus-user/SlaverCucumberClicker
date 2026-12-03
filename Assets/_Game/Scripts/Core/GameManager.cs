@@ -21,6 +21,7 @@ namespace CucumberClicker
         public PicklingManager Pickling { get; private set; }
         public UpgradeManager Upgrades { get; private set; }
         public RebirthManager Rebirth { get; private set; }
+        public Wardrobe Wardrobe { get; private set; }
         public ProducerManager Producers { get; private set; }
 
         /// <summary>Cucumbers per tap: upgrades × rebirth production × Sour Surge.</summary>
@@ -88,6 +89,9 @@ namespace CucumberClicker
             Pickling = new PicklingManager(State, Wallet, config, Upgrades);
             Rebirth = new RebirthManager(State, config, Wallet, Upgrades, Pickling);
             Producers = new ProducerManager(Upgrades, config, Rebirth);
+            Wardrobe = new Wardrobe(State, config);
+            Market.JarsSold += jars => Wardrobe.RollForJars(jars);
+            Wardrobe.Changed += Save; // a rare find (or a new outfit) must never be lost to a crash
             Upgrades.Purchased += _ =>
             {
                 ApplyUpgrades();
@@ -275,6 +279,7 @@ namespace CucumberClicker
             State.runStartPlayTimeSeconds = 0;
             stats.firstPlayUtcTicks = TimeService.UtcNowTicks;
             Upgrades.ResetLevels(true);
+            Wardrobe.ResetAll();
             ApplyUpgrades();
             Save();
         }

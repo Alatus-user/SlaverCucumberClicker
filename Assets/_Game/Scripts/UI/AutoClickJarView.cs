@@ -86,8 +86,10 @@ namespace CucumberClicker.UI
 
             // Sit at the cucumber's lower right and lean toward it on each tap.
             Vector2 c = cucumber.anchoredPosition;
-            float half = cucumber.rect.width * 0.5f;
-            rect.anchoredPosition = c + new Vector2(half * 0.85f, -half * 0.45f + Mathf.Sin(bobTime * 2f) * 12);
+            // The button box can be wider than the screen (see CucumberAreaLayout.spriteScale): keep the jar on screen.
+            float half = Mathf.Min(cucumber.rect.width, cucumber.rect.height) * 0.5f;
+            float maxX = ((RectTransform)cucumber.parent).rect.width * 0.5f - Size * 0.6f;
+            rect.anchoredPosition = c + new Vector2(Mathf.Min(half * 0.85f, maxX), -half * 0.45f + Mathf.Sin(bobTime * 2f) * 12);
             float lean = Mathf.Clamp01(1 - bumpTime / 0.12f);
             rect.localRotation = Quaternion.Euler(0, 0, 18 * lean);
 

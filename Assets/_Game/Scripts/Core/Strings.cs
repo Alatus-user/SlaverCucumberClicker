@@ -108,6 +108,15 @@ namespace CucumberClicker
         public const string PurchasesRestored = "Purchases restored.";
         public const string RestoreFailed = "Couldn't restore purchases. Try again later.";
 
+        // Rare skins (Shop ▸ Skins)
+        public const string SkinsTitle = "Skins";
+        public const string SkinsHint = "Rare skins hide in fermented jars. Sell jars to find them!";
+        public const string ClassicSkin = "Classic";
+        public const string LockedSkin = "???";
+        public const string Wearing = "Wearing";
+        public static string SkinChance(int oneIn) => $"1 in {oneIn}";
+        public static string SkinFound(string name) => $"Rare skin found: {name}! Wear it from the Shop.";
+
         // Rebirth (gamerule 3.9)
         public const string RebirthHeader = "Rebirth";
         public static string RebirthName(int level) => level > 0 ? $"Rebirth (Lv {level})" : "Rebirth";
@@ -195,7 +204,7 @@ namespace CucumberClicker
         public const string Cancel = "Cancel";
 
         // Loading screen
-        public const string GameTitle = "Cucumber Clicker";
+        public const string GameTitle = "Pickle Diggle";
         public const string Loading = "Loading";
         public static string LoadingPercent(int percent) => $"{percent}%";
         public static string Version(string version) => $"v{version}";

@@ -95,6 +95,7 @@ namespace CucumberClicker
             }
             stack.count += collected;
             stack.totalValue += collected * jar.valuePerPickle;
+            stack.jars++;
             state.stats.picklesMade += collected;
 
             jar.Clear();

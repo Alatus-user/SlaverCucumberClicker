@@ -25,6 +25,8 @@ namespace CucumberClicker.EditorTools
         private static readonly Color TextDark = new Color(0.18f, 0.27f, 0.13f);
         private static readonly Color TextMuted = new Color(0.45f, 0.5f, 0.4f);
 
+        private const string LogoPath = "Assets/Sprite/logo.png";
+
         [MenuItem("Cucumber Clicker/Build Loading Scene")]
         public static void BuildFromMenu()
         {
@@ -43,6 +45,8 @@ namespace CucumberClicker.EditorTools
             Sprite cucumberSprite = LoadArt("cucumber");
             Sprite rounded = LoadArt("rounded");
             Sprite shadowSprite = LoadArt("shadow");
+            Sprite logo = AssetDatabase.LoadAllAssetsAtPath(LogoPath).OfType<Sprite>()
+                .OrderByDescending(s => s.rect.width * s.rect.height).FirstOrDefault();
 
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -70,7 +74,17 @@ namespace CucumberClicker.EditorTools
             RectTransform safe = Stretch(Node("SafeAreaRoot", root));
             safe.gameObject.AddComponent<SafeArea>().GameRoot = false; // don't touch the game's shared insets
 
+            // The logo replaces the title text when Assets/Sprite/logo.png exists.
+            Image logoImage = null;
+            if (logo != null)
+            {
+                RectTransform logoRect = Node("Logo", safe);
+                Place(logoRect, new Vector2(0.5f, 1f), new Vector2(0, -330), new Vector2(1000, 300));
+                logoImage = Img(logoRect, logo, Color.white);
+                logoImage.preserveAspect = true;
+            }
             TextMeshProUGUI title = Text(safe, "Title", Strings.GameTitle, 110, TextDark, FontStyles.Bold);
+            title.gameObject.SetActive(logo == null);
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -330), new Vector2(960, 160));
             title.enableAutoSizing = true;
             title.fontSizeMin = 60;
@@ -85,7 +99,8 @@ namespace CucumberClicker.EditorTools
 
             RectTransform cucumber = Node("Cucumber", safe);
             Place(cucumber, new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(560, 560));
-            Img(cucumber, cucumberSprite, Color.white).preserveAspect = true;
+            Image pickleImage = Img(cucumber, cucumberSprite, Color.white);
+            pickleImage.preserveAspect = true;
 
             TextMeshProUGUI loading = Text(safe, "LoadingLabel", Strings.Loading, 52, TextDark, FontStyles.Bold,
                 TextAlignmentOptions.Left);
@@ -125,6 +140,15 @@ namespace CucumberClicker.EditorTools
             so.FindProperty("loadingLabel").objectReferenceValue = loading;
             so.FindProperty("tipLabel").objectReferenceValue = tip;
             so.FindProperty("versionLabel").objectReferenceValue = version;
+            // Loaded here, not at the top: creating the new scene unloads assets nothing references yet,
+            // which left this link empty.
+            var config = AssetDatabase.LoadAssetAtPath<GameConfig>(SkinDataSetup.ConfigPath);
+            if (config == null) Debug.LogWarning($"Loading scene: no GameConfig at {SkinDataSetup.ConfigPath}; it will show the default cucumber.");
+            so.FindProperty("config").objectReferenceValue = config;
+            so.FindProperty("pickleImage").objectReferenceValue = pickleImage;
+            so.FindProperty("logoImage").objectReferenceValue = logoImage;
+            so.FindProperty("logo").objectReferenceValue = logo;
+            so.FindProperty("logoRect").rectValue = logo != null ? SkinDataSetup.TightRect(logo) : default;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);

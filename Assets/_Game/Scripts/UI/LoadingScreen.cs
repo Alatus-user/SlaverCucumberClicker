@@ -23,6 +23,15 @@ namespace CucumberClicker.UI
         [SerializeField] private TextMeshProUGUI tipLabel;
         [SerializeField] private TextMeshProUGUI versionLabel;
 
+        [Header("Logo and the player's pickle")]
+        [Tooltip("Used to show the player's own pickle (from their save) instead of the default cucumber.")]
+        [SerializeField] private GameConfig config;
+        [SerializeField] private UnityEngine.UI.Image pickleImage;
+        [SerializeField] private UnityEngine.UI.Image logoImage;
+        [SerializeField] private Sprite logo;
+        [Tooltip("Visible part of the logo (texture pixels); the file has wide empty margins. Set by the scene builder.")]
+        [SerializeField] private Rect logoRect;
+
         private const float MinFill = 0.06f; // keeps the rounded fill from collapsing into a sliver
 
         private float shown;
@@ -32,6 +41,8 @@ namespace CucumberClicker.UI
             if (tipLabel != null && Strings.LoadingTips.Length > 0)
                 tipLabel.text = Strings.LoadingTips[Random.Range(0, Strings.LoadingTips.Length)];
             if (versionLabel != null) versionLabel.text = Strings.Version(Application.version);
+            if (logoImage != null && logo != null) logoImage.sprite = Skins.Cropped(logo, logoRect);
+            ShowPlayersPickle();
             SetProgress(0);
         }
 
@@ -79,6 +90,26 @@ namespace CucumberClicker.UI
                 int dots = (int)(t * 3f) % 4;
                 loadingLabel.text = Strings.Loading + new string('.', dots);
             }
+        }
+
+        /// <summary>Reads the save (small JSON file) so the loading screen shows the same pickle as the game.</summary>
+        private void ShowPlayersPickle()
+        {
+            if (config == null || pickleImage == null) return;
+            GameState state = null;
+            try
+            {
+                SaveSystem save = SaveSystem.Default;
+                if (save.Exists) state = save.Load()?.state;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"LoadingScreen: couldn't read the save, showing the first pickle: {e.Message}");
+            }
+            Sprite sprite = Skins.IconFor(config, state ?? new GameState());
+            if (sprite == null) return;
+            pickleImage.sprite = sprite;
+            pickleImage.preserveAspect = true;
         }
 
         private void SetProgress(float progress)

@@ -227,6 +227,13 @@ namespace CucumberClicker.DebugTools
             AddNumber(content, "Total Taps", () => stats.totalTaps, v => stats.totalTaps = (long)v);
             AddNumber(content, "Pickles Sold", () => stats.picklesSold, v => stats.picklesSold = v);
             AddLevel(content, "Remove Ads owned (0/1)", () => RemoveAds.Owned ? 1 : 0, v => RemoveAds.Set(v > 0));
+            foreach (RareSkin skin in game.Wardrobe.All)
+            {
+                RareSkin current = skin;
+                if (current == null) continue;
+                AddLevel(content, $"Skin found: {current.displayName} (0/1)", () => game.Wardrobe.Has(current) ? 1 : 0,
+                    v => game.Wardrobe.SetUnlocked(current, v > 0));
+            }
             AddLevel(content, "Fake IAP store (1) / Google Play (0)", () => Purchases.UseFakeStore ? 1 : 0, v =>
             {
                 bool fake = v > 0;

@@ -52,5 +52,6 @@ namespace CucumberClicker
         public string recipeId;
         public double count;
         public double totalValue;
+        public int jars; // fermented jars collected into this stack; each one rolls for a rare skin when sold
     }
 }

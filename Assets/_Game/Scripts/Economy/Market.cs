@@ -61,6 +61,9 @@ namespace CucumberClicker
             return index < 0 ? 0 : SellStackAt(index);
         }
 
+        /// <summary>Fermented jars' worth of pickles sold (at least 1 per stack). The Wardrobe rolls for rare skins.</summary>
+        public event System.Action<int> JarsSold;
+
         public double SellAllPickles()
         {
             double earned = 0;
@@ -75,6 +78,7 @@ namespace CucumberClicker
             state.pickles.RemoveAt(index);
             state.stats.picklesSold += stack.count;
             wallet.AddCoins(earned);
+            JarsSold?.Invoke(System.Math.Max(1, stack.jars)); // stacks from older saves have jars = 0
             return earned;
         }
 

@@ -20,6 +20,10 @@ namespace CucumberClicker
         public int rebirthLevel;
         public double runCoins; // coins earned since the last rebirth
         public double runStartPlayTimeSeconds; // stats.totalPlayTimeSeconds when this run began (analytics)
+
+        // Rare skins (Wardrobe). Survive rebirths.
+        public List<string> unlockedSkins = new List<string>();
+        public string wornSkin = ""; // "" = the coin-based pickle
     }
 
     [Serializable]

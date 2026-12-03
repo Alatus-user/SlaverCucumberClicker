@@ -12,6 +12,8 @@ namespace CucumberClicker.UI
         [SerializeField] private FloatingTextSpawner floatingText;
         [SerializeField] private UIBurst burst;
         [SerializeField] private TextMeshProUGUI tapPowerLabel;
+        [Tooltip("Largest font size for the \"+N per tap\" label; it shrinks to fit (down to 24) when the text gets long.")]
+        [SerializeField] private float tapLabelMaxFontSize = 163;
         [SerializeField] private Color floatingTextColor = new Color(0.2f, 0.55f, 0.15f);
         [Range(0, 1)] [SerializeField] private float alphaHitThreshold = 0.1f;
 
@@ -53,6 +55,8 @@ namespace CucumberClicker.UI
         private string shownTapLabel;
         private float cosmicTime;
         private AutoClickJarView autoJar;
+        private Sprite shownSkin; // null = still the scene's sprite
+        private int missingSkinWarned = -1;
 
         private void Awake()
         {
@@ -110,6 +114,7 @@ namespace CucumberClicker.UI
             float dt = Time.unscaledDeltaTime;
             squashTime += dt;
 
+            UpdateSkin();
             UpdateToughness(dt);
 
             // Squash-and-stretch: 1 -> 0.9 -> 1.05 -> 1 on Y, opposite on X. Tougher cucumbers squash less.
@@ -150,7 +155,7 @@ namespace CucumberClicker.UI
             if (text == shownTapLabel) return;
             tapPowerLabel.text = shownTapLabel = text;
             tapPowerLabel.enableAutoSizing = true; // The combo text makes the line longer.
-            tapPowerLabel.fontSizeMax = Mathf.Max(tapPowerLabel.fontSizeMax, 46);
+            tapPowerLabel.fontSizeMax = tapLabelMaxFontSize;
             tapPowerLabel.fontSizeMin = 24;
         }
 
@@ -160,6 +165,29 @@ namespace CucumberClicker.UI
             if (audioSource == null || volume <= 0) return;
             audioSource.pitch = 1 + Random.Range(-pitchVariation, pitchVariation);
             audioSource.PlayOneShot(tapSound, volume);
+        }
+
+        /// <summary>
+        /// Shows the worn rare skin, or else the pickle for the coins the player has (x10 coins = next picture).
+        /// </summary>
+        private void UpdateSkin()
+        {
+            GameManager game = GameManager.Instance;
+            Sprite sprite = Skins.CurrentSprite(game);
+            if (sprite == null)
+            {
+                int index = Skins.CurrentPickleIndex(game);
+                if (index >= 0 && index != missingSkinWarned)
+                    Debug.LogWarning($"[CucumberButton] GameConfig.pickleSkins[{index}] is missing. Run Cucumber Clicker ▸ Refresh Skins.");
+                missingSkinWarned = index;
+                return;
+            }
+            if (sprite == shownSkin) return;
+
+            bool first = shownSkin == null;
+            shownSkin = sprite;
+            image.sprite = sprite;
+            if (!first) squashTime = 0; // a little bounce when the character changes
         }
 
         /// <summary>Eases the look toward the current Stronger Hands level: bigger, darker, stiffer.</summary>

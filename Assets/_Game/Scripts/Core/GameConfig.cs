@@ -95,6 +95,16 @@ namespace CucumberClicker
         [Tooltip("Offline Curing: offline producer efficiency.")]
         [Range(0, 1)] public float offlineCuringEfficiency = 0.75f;
 
+        [Header("Skins (filled from Assets/Sprite by SkinDataSetup)")]
+        [Tooltip("Big tap button picture by coins held: element 0 for 0-9, 1 for 10-99, 2 for 100-999, ... (x10 each).")]
+        public Sprite[] pickleSkins = new Sprite[0];
+        [Tooltip("Non-transparent part of each pickle skin (texture pixels), for the small top-bar icon. Filled by SkinDataSetup.")]
+        public Rect[] pickleIconRects = new Rect[0];
+        [Tooltip("Collectible skins found in fermented jars when sold (Assets/Sprite/skin/skin_N.png). Worn from the Shop.")]
+        public RareSkin[] rareSkins = new RareSkin[0];
+        [Tooltip("Background by rebirth level: the entry with the highest rebirthLevel not above the player's is shown.")]
+        public BackgroundSkin[] backgrounds = new BackgroundSkin[0];
+
         public static GameConfig CreateDefault() => CreateInstance<GameConfig>();
     }
 }

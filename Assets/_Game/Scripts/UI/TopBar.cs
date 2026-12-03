@@ -22,10 +22,15 @@ namespace CucumberClicker.UI
         private float shakeTime = float.MaxValue;
         private Vector2 coinGroupHome;
         private string shownRate;
+        private Image cucumberIcon; // the counter's "Icon" child; shows the same pickle as the big button
+        private Sprite shownIcon;
 
         private void Start()
         {
             coinGroupHome = coinGroup.anchoredPosition;
+            cucumbers.PulseIcon = false; // the pickle icon stays still; only the number counts up
+            Transform icon = cucumbers.transform.Find("Icon");
+            if (icon != null) cucumberIcon = icon.GetComponent<Image>();
             GameManager.Instance.Wallet.InsufficientCoins += Shake;
             settingsButton.onClick.AddListener(() => SettingsPanel.GetOrCreate(toast).Open());
         }
@@ -33,6 +38,16 @@ namespace CucumberClicker.UI
         private void OnDestroy()
         {
             if (GameManager.Instance != null) GameManager.Instance.Wallet.InsufficientCoins -= Shake;
+        }
+
+        private void UpdateCucumberIcon(GameManager game)
+        {
+            if (cucumberIcon == null) return;
+            Sprite sprite = Skins.CurrentIcon(game);
+            if (sprite == null || sprite == shownIcon) return;
+            shownIcon = sprite;
+            cucumberIcon.sprite = sprite;
+            cucumberIcon.preserveAspect = true;
         }
 
         public void Shake()
@@ -46,6 +61,7 @@ namespace CucumberClicker.UI
             GameManager game = GameManager.Instance;
             coins.SetTarget(game.Wallet.Coins);
             cucumbers.SetTarget(game.Wallet.WholeCucumbers);
+            UpdateCucumberIcon(game);
 
             bool showRate = game.HasProducers;
             if (rateLabel.gameObject.activeSelf != showRate) rateLabel.gameObject.SetActive(showRate);

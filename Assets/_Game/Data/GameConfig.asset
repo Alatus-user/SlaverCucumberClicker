@@ -80,3 +80,127 @@ MonoBehaviour:
   garlicInfusionPerProducer: 0.005
   kosherSynergyBonus: 0.1
   offlineCuringEfficiency: 0.75
+  pickleSkins:
+  - {fileID: 21300000, guid: cb79ba8cab40704b195d13a228aae7d1, type: 3}
+  - {fileID: 21300000, guid: d8c9ef9ca67f04df9b80439783f58b31, type: 3}
+  - {fileID: 21300000, guid: 633bf9e282aee94d287403d030890acd, type: 3}
+  - {fileID: 21300000, guid: 2a6857f0ec2e99c2888be13a8ec46ab7, type: 3}
+  - {fileID: 21300000, guid: 8a59548dcf3992b39a2b1ad693279242, type: 3}
+  - {fileID: 21300000, guid: 1cb4530d84494f7a5a846a7c2525178a, type: 3}
+  - {fileID: 21300000, guid: edf6062de07f531ddaa6724297f46e60, type: 3}
+  - {fileID: 21300000, guid: 4eec927d88edad9ac9db1b6b4f1b8128, type: 3}
+  - {fileID: 21300000, guid: db11fdb10d2ae84608caaef58d12a381, type: 3}
+  - {fileID: 21300000, guid: 6e8ccf987bf2255019de961a4896ba94, type: 3}
+  - {fileID: 21300000, guid: fa32f76204f94c2bca9ef2c54ac4ade4, type: 3}
+  - {fileID: 21300000, guid: b8c7761987fcfc704a62c842db1ffa8b, type: 3}
+  - {fileID: 21300000, guid: 70146821028fb4b6ba845be29d67059e, type: 3}
+  pickleIconRects:
+  - serializedVersion: 2
+    x: 791.81396
+    y: 105.66797
+    width: 457.67444
+    height: 873.6211
+  - serializedVersion: 2
+    x: 442
+    y: 102
+    width: 325
+    height: 467
+  - serializedVersion: 2
+    x: 530
+    y: 69
+    width: 312
+    height: 607
+  - serializedVersion: 2
+    x: 508
+    y: 66
+    width: 348
+    height: 650
+  - serializedVersion: 2
+    x: 447
+    y: 66
+    width: 409
+    height: 650
+  - serializedVersion: 2
+    x: 447
+    y: 66
+    width: 506
+    height: 650
+  - serializedVersion: 2
+    x: 440
+    y: 66
+    width: 513
+    height: 650
+  - serializedVersion: 2
+    x: 440
+    y: 66
+    width: 512
+    height: 657
+  - serializedVersion: 2
+    x: 439
+    y: 66
+    width: 513
+    height: 652
+  - serializedVersion: 2
+    x: 440
+    y: 66
+    width: 516
+    height: 652
+  - serializedVersion: 2
+    x: 440
+    y: 66
+    width: 516
+    height: 668
+  - serializedVersion: 2
+    x: 440
+    y: 66
+    width: 516
+    height: 668
+  - serializedVersion: 2
+    x: 440
+    y: 66
+    width: 516
+    height: 668
+  rareSkins:
+  - id: skin_1
+    displayName: Scrap Knight
+    sprite: {fileID: 21300000, guid: 125ad83202a80048e9d9d9cd3fa29f80, type: 3}
+    oneIn: 20
+    iconRect:
+      serializedVersion: 2
+      x: 299.16278
+      y: 24.55664
+      width: 1316.4651
+      height: 1084.957
+  - id: skin_2
+    displayName: Street Pickle
+    sprite: {fileID: 21300000, guid: 06223164801f2c6c3a7f186f2f5fee73, type: 3}
+    oneIn: 100
+    iconRect:
+      serializedVersion: 2
+      x: 766.51166
+      y: 178.59375
+      width: 471.8139
+      height: 808.1367
+  - id: skin_3
+    displayName: Robo Pickle
+    sprite: {fileID: 21300000, guid: d41d138e2f73aa93b85e960c1d9d8608, type: 3}
+    oneIn: 200
+    iconRect:
+      serializedVersion: 2
+      x: 694.32556
+      y: 49.85742
+      width: 789.5814
+      height: 1023.9375
+  backgrounds:
+  - rebirthLevel: 0
+    sprite: {fileID: -855298285791758126, guid: 917eead00258cf7eebc5b5d95f307d6b, type: 3}
+  - rebirthLevel: 20
+    sprite: {fileID: 4164744761163438241, guid: f61ba979a9a5ef73db263b80dbb979a0, type: 3}
+  - rebirthLevel: 40
+    sprite: {fileID: 1192843865154028290, guid: 94244c8414beb2d8396de1e1edce2e8a, type: 3}
+  - rebirthLevel: 60
+    sprite: {fileID: 6810289884213664739, guid: 1852e52c86fadf01aab4db8ff3cc6874, type: 3}
+  - rebirthLevel: 80
+    sprite: {fileID: -2664783550769548753, guid: 36b97c47c7cfcb98ab41c4b98d4dadae, type: 3}
+  - rebirthLevel: 100
+    sprite: {fileID: 7022884558154076834, guid: 91cab3ccb35edefc49ce61888ce90d68, type: 3}

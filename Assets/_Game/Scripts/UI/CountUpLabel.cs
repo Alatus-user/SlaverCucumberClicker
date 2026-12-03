@@ -11,6 +11,8 @@ namespace CucumberClicker.UI
         [SerializeField] private float countDuration = 0.25f;
         [SerializeField] private float pulseDuration = 0.15f;
         [SerializeField] private float pulseScale = 1.2f;
+        [Tooltip("Off = the icon never pulses (the top-bar cucumber icon).")]
+        [SerializeField] private bool pulseIcon = true;
 
         private double shown, from, target;
         private float countTime = float.MaxValue;
@@ -21,6 +23,16 @@ namespace CucumberClicker.UI
         private float flashTime = float.MaxValue, flashDuration;
 
         public TextMeshProUGUI Label => label;
+
+        public bool PulseIcon
+        {
+            get => pulseIcon;
+            set
+            {
+                pulseIcon = value;
+                if (!value && icon != null) icon.localScale = Vector3.one;
+            }
+        }
 
         private void Awake() => baseColor = label.color;
 
@@ -56,7 +68,7 @@ namespace CucumberClicker.UI
                 label.text = text;
             }
 
-            if (icon != null)
+            if (icon != null && pulseIcon)
             {
                 pulseTime += dt;
                 float p = Mathf.Clamp01(pulseTime / pulseDuration);

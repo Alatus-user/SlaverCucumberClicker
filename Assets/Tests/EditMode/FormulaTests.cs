@@ -242,3 +242,120 @@ namespace CucumberClicker.Tests
         }
     }
 }
+
+namespace CucumberClicker.Tests
+{
+    public class SkinTests
+    {
+        [TestCase(0, 0)]
+        [TestCase(9, 0)]
+        [TestCase(9.5, 0)]
+        [TestCase(10, 1)]
+        [TestCase(99, 1)]
+        [TestCase(100, 2)]
+        [TestCase(1000, 3)]
+        [TestCase(10000, 4)]
+        [TestCase(999999, 5)]
+        [TestCase(1e12, 12)]
+        [TestCase(1e30, 12)]
+        public void PickleSkinIndex_GoesUpEveryTimesTen(double pickles, int expected)
+        {
+            Assert.AreEqual(expected, Skins.PickleSkinIndex(pickles, 13));
+        }
+
+        [Test]
+        public void PickleSkinIndex_NoSkins_IsMinusOne()
+        {
+            Assert.AreEqual(-1, Skins.PickleSkinIndex(500, 0));
+        }
+
+        [TestCase(0, "1")]
+        [TestCase(19, "1")]
+        [TestCase(20, "20")]
+        [TestCase(59, "40")]
+        [TestCase(99, "80")]
+        [TestCase(100, "100")]
+        public void BackgroundFor_PicksHighestUnlocked(int rebirth, string expected)
+        {
+            var sprites = new System.Collections.Generic.List<BackgroundSkin>();
+            foreach (int level in new[] { 100, 0, 40, 20, 80, 60 }) // out of order on purpose
+            {
+                Sprite s = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.zero);
+                s.name = level == 0 ? "1" : level.ToString();
+                sprites.Add(new BackgroundSkin { rebirthLevel = level, sprite = s });
+            }
+            Assert.AreEqual(expected, Skins.BackgroundFor(sprites.ToArray(), rebirth).name);
+        }
+    }
+}
+
+namespace CucumberClicker.Tests
+{
+    public class WardrobeTests
+    {
+        private static (Wardrobe, GameState, RareSkin[]) Make(System.Func<double> random)
+        {
+            var config = ScriptableObject.CreateInstance<GameConfig>();
+            config.rareSkins = new[]
+            {
+                new RareSkin { id = "skin_1", displayName = "A", oneIn = 20 },
+                new RareSkin { id = "skin_2", displayName = "B", oneIn = 100 },
+                new RareSkin { id = "skin_3", displayName = "C", oneIn = 200 },
+            };
+            var state = new GameState();
+            return (new Wardrobe(state, config, random), state, config.rareSkins);
+        }
+
+        [Test]
+        public void Roll_JustUnderOneInN_Finds_JustOver_DoesNot()
+        {
+            // 1/20 = 0.05: a roll of 0.0499 finds skin_1 but not the rarer two (needs < 0.01 and < 0.005).
+            var (wardrobe, _, skins) = Make(() => 0.0499);
+            var found = wardrobe.RollForJars(1);
+            CollectionAssert.AreEqual(new[] { skins[0] }, found);
+
+            var (w2, _, _) = Make(() => 0.05);
+            Assert.IsEmpty(w2.RollForJars(1));
+        }
+
+        [Test]
+        public void Roll_OneRollPerJar_AndFoundSkinsAreNotFoundAgain()
+        {
+            int calls = 0;
+            var (wardrobe, _, skins) = Make(() => { calls++; return 0.9; });
+            wardrobe.RollForJars(5);
+            Assert.AreEqual(15, calls); // 5 jars x 3 locked skins
+
+            wardrobe.SetUnlocked(skins[0], true);
+            calls = 0;
+            wardrobe.RollForJars(1);
+            Assert.AreEqual(2, calls);
+        }
+
+        [Test]
+        public void Wear_OnlyFoundSkins_AndUnwearGoesBackToCoins()
+        {
+            var (wardrobe, state, skins) = Make(() => 0.9);
+            Assert.IsFalse(wardrobe.Wear(skins[1]));
+            Assert.IsNull(wardrobe.Worn);
+
+            wardrobe.SetUnlocked(skins[1], true);
+            Assert.IsTrue(wardrobe.Wear(skins[1]));
+            Assert.AreSame(skins[1], wardrobe.Worn);
+            Assert.AreEqual("skin_2", state.wornSkin);
+
+            wardrobe.Wear(null);
+            Assert.IsNull(wardrobe.Worn);
+        }
+
+        [Test]
+        public void LosingASkin_TakesItOff()
+        {
+            var (wardrobe, _, skins) = Make(() => 0.9);
+            wardrobe.SetUnlocked(skins[2], true);
+            wardrobe.Wear(skins[2]);
+            wardrobe.SetUnlocked(skins[2], false);
+            Assert.IsNull(wardrobe.Worn);
+        }
+    }
+}

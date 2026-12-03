@@ -98,6 +98,8 @@ namespace CucumberClicker
             s.upgradeLevels ??= new System.Collections.Generic.List<UpgradeLevel>();
             s.announcedItems ??= new System.Collections.Generic.List<string>();
             s.stats ??= new LifetimeStats();
+            s.unlockedSkins ??= new System.Collections.Generic.List<string>();
+            s.wornSkin ??= "";
             if (s.rebirthLevel < 0) s.rebirthLevel = 0;
             // Version 1 is the first one; future steps go here: if (data.saveVersion < 2) { ... }
             data.saveVersion = CurrentVersion;
