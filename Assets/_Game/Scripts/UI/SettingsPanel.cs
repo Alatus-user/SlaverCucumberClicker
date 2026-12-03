@@ -22,6 +22,7 @@ namespace CucumberClicker.UI
         public static SettingsPanel Instance { get; private set; }
 
         private GameObject panel;
+        private RectTransform card, privacyButton, closeButton;
         private Toast toast;
         private bool capturing;
 
@@ -53,7 +54,22 @@ namespace CucumberClicker.UI
             if (Instance == this) Instance = null;
         }
 
-        public void Open() => panel.SetActive(true);
+        public void Open()
+        {
+            // Google requires a way to change ad consent where the consent form applies (EU/UK).
+            bool privacy = BannerAds.PrivacyOptionsRequired && !RemoveAds.Owned;
+            privacyButton.gameObject.SetActive(privacy);
+            card.sizeDelta = new Vector2(820, privacy ? 1260 : 1100);
+            if (privacy) Dock(privacyButton, 1, -1040, -910);
+            Dock(closeButton, 1, privacy ? -1200 : -1040, privacy ? -1070 : -910);
+            panel.SetActive(true);
+        }
+
+        private void ShowPrivacyOptions()
+        {
+            Close();
+            BannerAds.ShowPrivacyOptions();
+        }
 
         public void Close()
         {
@@ -73,7 +89,7 @@ namespace CucumberClicker.UI
             dimButton.onClick.AddListener(Close);
             panel = dim.gameObject;
 
-            RectTransform card = Node("Card", dim);
+            card = Node("Card", dim);
             card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 0.5f);
             card.sizeDelta = new Vector2(820, 1100);
             Image(card, Cream); // Blocks taps so they don't reach the dim button.
@@ -96,8 +112,11 @@ namespace CucumberClicker.UI
             RectTransform reset = MakeButton(card, "ResetButton", Strings.ResetProgress, new Color(0.85f, 0.25f, 0.2f), AskReset);
             Dock(reset, 1, -880, -750);
 
-            RectTransform close = MakeButton(card, "CloseButton", Strings.Close, UIStyle.Unaffordable, Close);
-            Dock(close, 1, -1040, -910);
+            privacyButton = MakeButton(card, "PrivacyButton", Strings.PrivacyChoices, UIStyle.Affordable, ShowPrivacyOptions);
+            privacyButton.gameObject.SetActive(false); // Shown by Open() when required.
+
+            closeButton = MakeButton(card, "CloseButton", Strings.Close, UIStyle.Unaffordable, Close);
+            Dock(closeButton, 1, -1040, -910);
 
             panel.SetActive(false);
         }

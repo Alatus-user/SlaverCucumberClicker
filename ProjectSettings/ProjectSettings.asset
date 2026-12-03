@@ -16,9 +16,9 @@ PlayerSettings:
   productName: Cucumber Clicker
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
-  m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
-  m_ShowUnitySplashScreen: 1
-  m_ShowUnitySplashLogo: 1
+  m_SplashScreenBackgroundColor: {r: 0.78, g: 0.91, b: 0.62, a: 1}
+  m_ShowUnitySplashScreen: 0
+  m_ShowUnitySplashLogo: 0
   m_SplashScreenOverlayOpacity: 1
   m_SplashScreenAnimation: 1
   m_SplashScreenLogoStyle: 1
@@ -785,7 +785,7 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: LEVELPLAY_DEPENDENCIES_INSTALLED;IAP_FAKE_STORE_DEFAULT
+    Android: IAP_FAKE_STORE_DEFAULT;SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY
     Standalone: IAP_FAKE_STORE_DEFAULT
     iPhone: IAP_FAKE_STORE_DEFAULT
   additionalCompilerArguments: {}
@@ -864,7 +864,8 @@ PlayerSettings:
   XboxOneXTitleMemory: 8
   XboxOneOverrideIdentityName: 
   XboxOneOverrideIdentityPublisher: 
-  cloudServicesEnabled: {}
+  cloudServicesEnabled:
+    Purchasing: 0
   luminIcon:
     m_Name: 
     m_ModelFolderPath: 

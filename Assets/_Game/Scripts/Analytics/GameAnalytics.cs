@@ -58,6 +58,8 @@ namespace CucumberClicker
         private SessionList unsent = new SessionList();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Register() => GameScene.WhenLoaded(CreateInGame);
+
         private static void CreateInGame()
         {
             if (GameManager.Instance == null || Instance != null) return;

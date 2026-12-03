@@ -23,6 +23,8 @@ namespace CucumberClicker.UI
         private Vector2Int lastScreen;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Register() => GameScene.WhenLoaded(CreateInGame);
+
         private static void CreateInGame()
         {
             if (GameManager.Instance == null) return;

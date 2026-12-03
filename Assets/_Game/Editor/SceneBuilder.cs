@@ -106,9 +106,8 @@ namespace CucumberClicker.EditorTools
 
         private static void AddSceneToBuildSettings(string path)
         {
-            var scenes = EditorBuildSettings.scenes.Where(s => s.path != path).ToList();
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
+            // The Loading scene (if built) must stay first, with Main right after it.
+            LoadingSceneBuilder.ApplyBuildOrder();
         }
 
         private static void CreateCamera()

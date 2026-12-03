@@ -34,6 +34,8 @@ namespace CucumberClicker.DebugTools
         private Cheats cheats;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Register() => GameScene.WhenLoaded(CreateInGame);
+
         private static void CreateInGame()
         {
             if (GameManager.Instance != null) Create();
@@ -118,15 +120,15 @@ namespace CucumberClicker.DebugTools
 
             BuildRows(BuildScrollContent(card), game);
 
-            // Ad tools share one row: Reload Banner (left) and Ads Test Suite (right).
+            // Ad tools share one row: Reload Banner (left) and Ad Inspector (right).
             RectTransform reload = MakeButton(card, "ReloadBannerButton", "Reload Banner",
                 UI.UIStyle.Affordable, BannerAds.ForceReload);
             Stretch(reload, new Vector2(30, 0), new Vector2(-8, 0));
             Dock(reload, 0, 470, 600);
             reload.anchorMax = new Vector2(0.5f, reload.anchorMax.y);
 
-            RectTransform ads = MakeButton(card, "AdsTestSuiteButton", "Ads Test Suite",
-                UI.UIStyle.Affordable, BannerAds.OpenTestSuite);
+            RectTransform ads = MakeButton(card, "AdInspectorButton", "Ad Inspector",
+                UI.UIStyle.Affordable, BannerAds.OpenAdInspector);
             Stretch(ads, new Vector2(8, 0), new Vector2(-30, 0));
             Dock(ads, 0, 470, 600);
             ads.anchorMin = new Vector2(0.5f, ads.anchorMin.y);

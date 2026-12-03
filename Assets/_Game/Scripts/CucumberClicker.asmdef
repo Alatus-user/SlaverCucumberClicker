@@ -8,7 +8,6 @@
         "Unity.Notifications.Unified",
         "NativeGallery.Runtime",
         "NativeShare.Runtime",
-        "Unity.LevelPlay",
         "Unity.Purchasing",
         "Unity.Services.Core",
         "Unity.Services.Analytics"
@@ -21,9 +20,9 @@
             "define": "MOBILE_NOTIFICATIONS"
         },
         {
-            "name": "com.unity.services.levelplay",
-            "expression": "9.0.0",
-            "define": "LEVELPLAY"
+            "name": "com.google.ads.mobile",
+            "expression": "11.0.0",
+            "define": "ADMOB"
         },
         {
             "name": "com.unity.purchasing",

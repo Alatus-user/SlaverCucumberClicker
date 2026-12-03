@@ -183,6 +183,7 @@ namespace CucumberClicker
 
         // Settings ▸ Reset Progress
         public const string ResetProgress = "Reset Progress";
+        public const string PrivacyChoices = "Privacy choices";
         public const string ResetQuestion = "Reset ALL progress?\nCoins, upgrades, recipes and rebirths will be lost.";
         public const string ResetQuestionAgain = "Are you sure? This can't be undone.";
         public const string Reset = "Reset";
@@ -192,5 +193,19 @@ namespace CucumberClicker
         public const string QuitQuestion = "Quit Cucumber Clicker?";
         public const string Quit = "Quit";
         public const string Cancel = "Cancel";
+
+        // Loading screen
+        public const string GameTitle = "Cucumber Clicker";
+        public const string Loading = "Loading";
+        public static string LoadingPercent(int percent) => $"{percent}%";
+        public static string Version(string version) => $"v{version}";
+        public static readonly string[] LoadingTips =
+        {
+            "Tip: Pickles sell for much more than raw cucumbers.",
+            "Tip: Jars keep fermenting while you're away.",
+            "Tip: A higher market level makes every pickle worth more.",
+            "Tip: Rebirth to earn permanent bonuses.",
+            "Tip: Workers grow cucumbers even when you're not tapping.",
+        };
     }
 }
